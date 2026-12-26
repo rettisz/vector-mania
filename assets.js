@@ -19,7 +19,7 @@ async function leeGLB(url,lum){
 }
 const loadTex=async url=>{const r=await fetch(url);if(!r.ok)throw new Error(url);return texOf(await r.blob());};
 /* Filtro general: la escena se dibuja chica y se agranda con píxeles nítidos, 15 bits y tramado 4x4 */
-const post=(()=>{let rt,q,c,s;return{
+const post=(()=>{let rt,q,c,s;const sd=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});return{
   render(){const W=innerWidth,H=innerHeight,k=PS1.h/Math.min(W,H),w=Math.round(W*k),h=Math.round(H*k);
     if(!rt){rt=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});c=new THREE.OrthographicCamera(-1,1,1,-1,0,1);s=new THREE.Scene();
       q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:rt.texture},r:{value:new THREE.Vector2()},k:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -27,7 +27,9 @@ const post=(()=>{let rt,q,c,s;return{
         float B(vec2 p){vec2 a=mod(p,4.);int i=int(a.x)+int(a.y)*4;float m[16];m[0]=-4.;m[1]=0.;m[2]=-3.;m[3]=1.;m[4]=2.;m[5]=-2.;m[6]=3.;m[7]=-1.;m[8]=-3.;m[9]=1.;m[10]=-4.;m[11]=0.;m[12]=3.;m[13]=-1.;m[14]=2.;m[15]=-2.;for(int k=0;k<16;k++)if(k==i)return m[k];return 0.;}
         void main(){vec2 p=floor(v*r);vec3 c=clamp(texture2D(t,(p+.5)/r).rgb,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
           c=(c-.5)*1.06+.5;c=floor(clamp(c+B(p)/255.,0.,1.)*${PS1.bits}.+.5)/${PS1.bits}.;if(k>0.){vec2 g=floor(p/3.)*3.,d=abs(mod(g,36.)-18.)/18.;float s=(d.x+d.y)*.5,e=k*1.7-(g.x/r.x+1.-g.y/r.y)*.35;if(s<e)c=s<e-.12?vec3(.07,.03,.04):vec3(.78,.13,.1);}gl_FragColor=vec4(c,1.);}`}));q.frustumCulled=false;s.add(q);}
-    if(rt.width!==w||rt.height!==h)rt.setSize(w,h);q.material.uniforms.r.value.set(w,h);q.material.uniforms.k.value=TELON.k;rend.setRenderTarget(rt);rend.render(scene,cam);if(H3.on){const ac=rend.autoClear;rend.autoClear=false;rend.clearDepth();rend.render(H3.scene,H3.cam);rend.autoClear=ac;}rend.setRenderTarget(null);rend.render(s,c);}};})();
+    if(rt.width!==w||rt.height!==h)rt.setSize(w,h);q.material.uniforms.r.value.set(w,h);q.material.uniforms.k.value=TELON.k;rend.setRenderTarget(rt);rend.render(scene,cam);if(H3.on&&!this.sinUI){const ac=rend.autoClear;rend.autoClear=false;rend.clearDepth();rend.render(H3.scene,H3.cam);rend.autoClear=ac;}rend.setRenderTarget(null);rend.render(s,c);
+    /* las letras van aparte, a la resolución de la pantalla, para que se lean en monitores grandes; lo demás sigue en baja */
+    if(H3.on&&!this.sinUI&&TELON.k<.3){const ac=rend.autoClear,q=H3.cam;rend.autoClear=false;rend.clearDepth();sd.colorWrite=false;H3.scene.overrideMaterial=sd;rend.render(H3.scene,q);H3.scene.overrideMaterial=null;q.layers.set(1);rend.render(H3.scene,q);q.layers.set(0);rend.autoClear=ac;}}};})();
 
 /* ---------- Armar escenarios ---------- */
 /* borra: quita de la vista las figuras simples (aunque el juego les cambie visible o material) */

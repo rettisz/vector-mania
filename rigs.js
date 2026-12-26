@@ -64,8 +64,8 @@ function dress(p){
 }
 /* antes de dibujar: posa a todos los que se ven */
 function poseAll(T){for(const p of RIG.list){if(!p.rig||!p.g.visible)continue;let q=p.g,v=true;while(q){if(!q.visible){v=false;break;}q=q.parent;}if(v){p.body.updateMatrix();solve(p,T);
-  if(p.gorro){const[g,y,s]=p.gorro;if(g.parent!==p.body){p.body.add(g);g.matrixAutoUpdate=false;}g.matrix.copy(p.rig.W[p.rig.D.id.Head]).multiply(_n.makeTranslation(0,y,-.02)).multiply(_i.makeScale(s,s,s));g.matrixWorldNeedsUpdate=true;}
+  if(p.gorro){const[g,y,s]=p.gorro;if(g.parent!==p.body)p.body.add(g);g.matrixAutoUpdate=false;g.matrix.copy(p.rig.W[p.rig.D.id.Head]).multiply(_n.makeTranslation(0,y,-.02)).multiply(_i.makeScale(s,s,s));g.matrixWorldNeedsUpdate=true;}
   if(p.enMano){const[b,g,m]=p.enMano,k=p.rig.D.id[b];if(k!==undefined){g.matrix.copy(p.rig.W[k]).multiply(m).multiply(_i.makeScale(1.3,1.3,1.3));g.matrixWorldNeedsUpdate=true;}}}}}
 async function caras(D,n){const i=D.H.mats.findIndex(m=>/ostro/.test(m.n)),o={};await Promise.all(['ok','ay','ja','pre','eno'].map(async k=>{const t=await loadTex(`assets/${n}_${k}.png`);o[k]=snap(new THREE.MeshLambertMaterial({map:t,emissiveMap:t,emissive:'#5a5a5a'}));}));D.cara=i;D.caras=o;}
 /* cada personaje aparece apenas llega; si uno falla se queda la figura simple */
-RIG.wait=Promise.all([...RIG.names,'vector'].map(n=>loadRig('assets/p_'+n+'.json').then(async d=>{if(n==='vector')await caras(d,n).catch(()=>{});RIG.data[n]=d;RIG.list.forEach(p=>p.who===n&&dress(p));}).catch(e=>console.warn('Figura simple para '+n+':',e.message)))).then(()=>{RIG.ready=true;});
+RIG.wait=Promise.all([...RIG.names,'vector'].map(n=>loadRig('assets/p_'+n+'.json').then(async d=>{if(n==='vector')await caras(d,n).catch(()=>{});RIG.data[n]=d;RIG.list.forEach(p=>p.who===n&&dress(p));}).catch(e=>console.warn('Figura simple para '+n+':',e.message)))).then(()=>{RIG.ready=true;for(const p of RIG.list)if(!p.rig)for(const m of p.simple)m.visible=true;});

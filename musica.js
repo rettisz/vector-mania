@@ -15,6 +15,7 @@ const MUS=(()=>{
     selfie:w=>w.ph==='show'?.9:1+.16*clamp((w.pt-w.at+1.6)/1.6,0,1),
     formas:w=>w.ph==='go'?1+.16*clamp(w.pt/w.tA,0,1):.95,
     cohete:w=>w.ph==='run'?1+.42*clamp(w.pt/w.T,0,1)**1.6:.7};
+  Object.assign(G,X3.mus);Object.assign(R,X3.rit);
   const B={};let src,gain,lp,now='',rate=1,out=0;
   const get=n=>B[n]||(B[n]=fetch('assets/m_'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((s,f)=>ac.decodeAudioData(b,s,f))).catch(()=>{delete B[n];return null;}));
   async function play(n){if(now===n)return;now=n;const old=src,og=gain,t=ac.currentTime;src=null;if(old){og.gain.setTargetAtTime(0,t,.08);old.stop(t+.5);}

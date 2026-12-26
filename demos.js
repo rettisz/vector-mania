@@ -24,19 +24,19 @@ const DEMO=(()=>{
     formas:[{},{ini:w=>{w.pt=w.tS-.5;},q:teclea},{ini:w=>{w.rev=true;w.seq=[...w.show].reverse();w.pt=w.tS-.9;},q:teclea}],
     pajaros:[{ini:w=>avanza(w,2.5),solo:2,q:(w,o)=>({...caza(w,o),aP:false})},{ini:w=>avanza(w,2.5),solo:2,q:caza},{ini:(w,o)=>{avanza(w,2.5);o.ammo=1;},solo:2,q:(w,o)=>({...caza(w,o),aP:false,bP:cada(2.2,.6)})}],
     cohete:[{ini:(w,o)=>{w.h=rival(w,o).id;w.T=30;},q:(w,o,b)=>({...b,aP:false})},{ini:(w,o)=>{w.h=o.id;w.got=-1;w.T=30;},q:(w,o,b)=>({...b,aP:tm>1.1&&tm-G.DT<=1.1})},{ini:(w,o)=>{w.h=rival(w,o).id;w.T=30;},q:(w,o,b)=>({...b,aP:cada(1.7,.7)})}]};
+  Object.assign(D,X3.demo);
   function avanza(w,s){for(let i=0;i<s/G.DT;i++)G.step(w,[],G.DT);}
   const DURA={combi:4.2,puerta:3.6,rappi:4.6,ceviche:4,malecon:3.4,selfie:3.6,dice:3.4,formas:4.6,pajaros:4,cohete:3.4};
-  function monta(){tm=0;fresh(1+(Math.random()*1e9|0));const me=w.r[cfg.who],d=(D[cur]||[])[pas]||{};b=bots;b[cfg.who]=G.bot(5,1,cfg.who);d.ini&&d.ini(w,me);w.fx.length=0;viste(true);ult={};}
+  function monta(){tm=0;fresh(1+(Math.random()*1e9|0));const me=w.r[cfg.who],d=(D[cur]||[])[pas]||{};b=bots;b[cfg.who]=G.bot(5,1,cfg.who);d.ini&&d.ini(w,me,rival);w.fx.length=0;viste(true);ult={};}
   /* el personaje de quien juega se pone el terno de Vector y luego se lo quita */
-  function viste(on){for(const p of RIG.list){if(p.who0?p.who0!==RIG.names[cfg.who]:p.who!==RIG.names[cfg.who])continue;let q=p.g;while(q&&q!==root[cur])q=q.parent;if(!q||!!p.who0===on)continue;const a={rig:p.rig,mesh:p.mesh,edge:p.edge};a.mesh.visible=false;if(a.edge)a.edge.visible=false;
-      if(on){p.who0=p.who;p.who='vector';p.suyo=a;if(p.traje){Object.assign(p,p.traje);p.mesh.visible=true;}else{p.rig=null;p.edge=null;dress(p);}}else{p.traje=a;p.who=p.who0;p.who0=null;Object.assign(p,p.suyo);p.mesh.visible=true;if(p.edge)p.edge.visible=true;}}}
+  function viste(on){for(const p of RIG.list){if((p.who0||p.who)!==RIG.names[cfg.who])continue;let q=p.g;while(q&&q!==root[cur])q=q.parent;if(q)disfraza(p,on);}}
   let acu=0;
   return{D,on:false,get q(){return this.on?ult:null;},
     empieza(k){this.on=true;g=k;pas=0;n=0;acu=0;monta();},
     paso(i){if(this.on&&i!==pas){pas=i;monta();}},
     cierra(){if(!this.on)return;this.on=false;viste(false);},
-    corre(dt){acu=Math.min(acu+dt,.1);const I=G.DT;while(acc2()){acu-=I;tm+=I;const me=w.r[cfg.who],d=(D[cur]||[])[pas]||{};const ins=d.solo===2?w.r.map(o=>({...Sims.NIL,ax:o.ax,ay:o.ay})):d.solo?quietos(w):b.map(f=>({...f(w)}));const mi=b[cfg.who](w);ins[cfg.who]={...Sims.NIL,...(d.q?d.q(w,me,mi):mi)};if(d.otros)d.otros(w,me,ins);const e=ins[cfg.who];
+    corre(dt){acu=Math.min(acu+dt,.1);const I=G.DT;while(acc2()){acu-=I;tm+=I;const me=w.r[cfg.who],d=(D[cur]||[])[pas]||{};const ins=d.solo===2?w.r.map(o=>({...Sims.NIL,ax:o.ax,ay:o.ay})):d.solo?quietos(w):b.map(f=>({...f(w)}));const mi=b[cfg.who](w);ins[cfg.who]={...Sims.NIL,...(d.q?d.q(w,me,mi,tm,cada):mi)};if(d.otros)d.otros(w,me,ins,rival,tm,cada);const e=ins[cfg.who];
         ult={x:e.x,y:e.y,a:e.a,b:e.b,ax:e.ax,ay:e.ay,ta:e.aP?tm:ult.ta??-9,tb:e.bP?tm:ult.tb??-9,tp:e.pose>=0?tm:ult.tp??-9,pose:e.pose>=0?e.pose:ult.pose,t:tm};
-        G.step(w,ins,I);for(const f of w.fx){conSfx(f.k,()=>V.fx(f,w));if(f.i===undefined||mine(f.i))SFX.ev(f);}if(tm>DURA[cur]||w.over){monta();break;}}
+        G.step(w,ins,I);for(const f of w.fx){conSfx(f.k,()=>V.fx(f,w));if(f.i===undefined||mine(f.i))SFX.ev(f);}if(tm>(DURA[cur]||4.2)||w.over){monta();break;}}
       function acc2(){return acu>=I;}}};
 })();

@@ -79,7 +79,7 @@ function readPad(dt){
 /* moverse por los menús con mando o flechas */
 function nav([x,y]){
   if(x&&!$('sSala').hidden){eligeLado(x);return;}
-  const s=document.querySelector('.scr:not([hidden]),.scr3:not([hidden])');if(!s)return;const L=[...s.querySelectorAll('button,input')].filter(e=>e.offsetParent),f=document.activeElement;
+  const s=$('ops').hidden?document.querySelector('.scr:not([hidden]),.scr3:not([hidden])'):$('ops');if(!s)return;const L=[...s.querySelectorAll('button,input')].filter(e=>e.offsetParent),f=document.activeElement;
   if(!L.includes(f)){(s.querySelector('.go')||L[0]).focus();return;}
   if(f.type==='range'&&x){f.value=+f.value+x*f.step;f.dispatchEvent(new Event('input'));return;}
   const c=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];},[a,b]=c(f);let B=null,bd=1e9;
@@ -147,7 +147,7 @@ function person(color,opt={}){
     reset(){p.fist=false;g.position.set(0,0,0);g.rotation.set(0,0,0);g.scale.setScalar(1);g.visible=true;body.position.set(0,0,0);body.rotation.set(0,0,0);body.scale.setScalar(1);head.rotation.set(0,0,0);for(const l of legs)l.rotation.set(0,0,0);p.face(0);p.arm(0,-.52,.55,.08);p.arm(1,.52,.55,.08);},
     /* caminar: k = velocidad 0..1 */
     walk(k,T,ph=0){const s=Math.sin(T*13+ph)*k;legs[0].rotation.x=s*.9;legs[1].rotation.x=-s*.9;body.position.y=Math.abs(Math.cos(T*13+ph))*.07*k;p.arm(0,-.42,.62+Math.abs(s)*.08,-s*.38+.1);p.arm(1,.42,.62+Math.abs(s)*.08,s*.38+.1);}};
-  p.reset();if(p.who){RIG.list.push(p);dress(p);}return p;
+  p.reset();if(p.who){RIG.list.push(p);dress(p);if(!p.rig&&!RIG.ready)for(const m of simple)m.visible=false;}return p;
 }
 const ringMesh=()=>{const r=mesh(new THREE.Group(),new THREE.RingGeometry(.44,.56,28),flat('#fff'));r.rotation.x=-Math.PI/2;return r;};
 /* chispas y salpicaduras */

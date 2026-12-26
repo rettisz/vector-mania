@@ -1,6 +1,6 @@
 # Vector Mania
 
-Juego de fiesta para navegador: 10 minijuegos, hasta 5 personas en línea, PC, mando y celular.
+Juego de fiesta para navegador: 24 minijuegos, Copa Vector, Tablero Vector (carrera o puntaje) y modo libre. Hasta 5 personas en línea, en PC, mando y celular.
 
 ## Publicarlo en GitHub Pages
 

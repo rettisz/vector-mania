@@ -28,9 +28,10 @@ const SFX=(()=>{
     malecon:['mar',.6,[['gaviota',.5,.9,1.1]],2,5],ceviche:['cocina',.38,[['sarten',.3,.9,1.1]],3,7],formas:['patio',.4,[['campana',.2,1,1.1],['pajaro',.3,.9,1.1]],4,9],dice:['teatro',.45,[['risas',.12,.9,1.1]],6,12]};
   const DUR=14,PRE=.2,get=n=>A[n]||(A[n]=fetch('assets/a_'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((s,f)=>ac.decodeAudioData(b,s,f))).catch(()=>{delete A[n];return null;}));
   async function fondo(n){if(now===n)return;now=n;const o=src,g=ga;src=null;if(o){g.gain.setTargetAtTime(0,ac.currentTime,.15);o.stop(ac.currentTime+.9);}if(!n)return;const b=await get(n);if(!b||now!==n)return;src=ac.createBufferSource();src.buffer=b;src.loop=true;src.loopStart=PRE;src.loopEnd=PRE+DUR;ga=ac.createGain();ga.gain.value=0;src.connect(ga).connect(amb);src.start(0,PRE+Math.random()*8);ga.gain.setTargetAtTime(1,ac.currentTime,.3);}
+  for(const k in X3.sfx){E[k]=(f,m,q)=>X3.sfx[k](f,m,q,play);F[k]=F[X3.amb[k]];}
   return{listo:false,play,B,F,get fondo(){return now;},
     ev(f){if(SFX.listo){const m=mine(f.i);E[cur](f,m,m?1:.45);}},
-    step(dt){if(!ac||self.noDraw)return;carga();if(!SFX.listo)return;const run=state==='run'||state==='count'||state==='over',q=F[cur];fondo(run||state==='pause'?q[0]:state==='copa'?'teatro':'');amb.gain.setTargetAtTime(cfg.mute?0:q[1]*(state==='pause'?.35:1),ac.currentTime,.15);
+    step(dt){if(!ac||self.noDraw)return;carga();if(!SFX.listo)return;const run=state==='run'||state==='count'||state==='over',q=F[cur];fondo(run||state==='pause'?q[0]:state==='copa'?(COPA.esTab()?'plaza':'teatro'):'');amb.gain.setTargetAtTime(cfg.mute?0:q[1]*(state==='pause'?.35:1),ac.currentTime,.15);
       if(run&&(next-=dt)<=0){next=q[3]+Math.random()*(q[4]-q[3]);const s=q[2][Math.random()*q[2].length|0];play(s[0],s[1],s[2]+Math.random()*(s[3]-s[2]),Math.random()*1.8-.9,0,amb);}
       if(cur==='pajaros'&&state==='run'){const l=w.r[cfg.who].rl>0;if(l&&!racha.rl)play('recarga',.9);racha.rl=l;}
       /* motor: combi y motos con la misma muestra, a otro tono */

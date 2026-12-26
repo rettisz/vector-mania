@@ -1,5 +1,5 @@
 /* PARTIDA Y MENÚS */
-const SCR=['sMenu','sPre','sEnd','sPause','sCfg','sCtl','sUni','sSala','sCar','sTit','sLogo','sJue','sPrac','sCopa'];
+const SCR=['sMenu','sPre','sEnd','sPause','sCfg','sCtl','sUni','sSala','sCar','sTit','sLogo','sJue','sPrac','sCopa','sTab'];
 const MENUS=['tocame','menu','ctl'];
 function scr(id){for(const s of SCR)$(s).hidden=s!==id;$('hud').hidden=[...MENUS,'pre','copa'].includes(state)&&!DEMO.on;$('sToca').hidden=state!=='tocame';document.body.dataset.st=state;document.body.dataset.g=cur;showDev();if(id&&inp.dev!=='touch'){const g=document.querySelector('#'+id+' .go');g&&g.focus({preventScroll:true});}}
 const root={};
@@ -12,7 +12,7 @@ function load(k){DEMO.cierra();
 const armar=k=>{const g=VM.games[k];if(!g.arma||g.lista)return g.lista;return g.lista=g.arma().then(()=>{g.ps1=true;}).catch(e=>{g.lista=null;console.warn('Figuras simples en '+k+':',e.message);});};
 function fresh(seed,P){w=VM.w=G.make(seed,P||cfg.P[cur],5);bots=CAST.map((_,i)=>G.bot((seed*31+i*977)>>>0,cfg.bots,i));acc=0;VM.jolt=0;danger(0);gl.style.filter='';noTags();chipSig='';$('chips').innerHTML='';$('say').hidden=true;warn('');for(const b of bits)b.visible=false;$('ruta').style.visibility=cur==='combi'?'hidden':'';$('sig').style.opacity=0;V.start(w);size();}
 function pre(k){state='pre';load(k);$('pT').textContent=V.name;$('pD').textContent=V.desc;scr('sPre');MUS.pre(k);
-  const b=$('bGo'),t=b.dataset.t||(b.dataset.t=b.textContent);if(!V.ps1||!RIG.ready){b.disabled=true;b.textContent='Cargando…';Promise.all([V.lista,RIG.wait]).then(()=>{if(cur===k){b.disabled=false;b.textContent=t;if(state==='pre'&&inp.dev!=='touch')b.focus({preventScroll:true});}});}else{b.disabled=false;b.textContent=t;}}
+  const b=$('bGo'),t=b.dataset.t||(b.dataset.t=b.textContent);if(!V.ps1||!RIG.ready){TELON.k=1;TELON.dir=0;TELON.hasta(Promise.all([V.lista,RIG.wait]));b.disabled=true;b.textContent='Cargando…';Promise.all([V.lista,RIG.wait]).then(()=>{if(cur===k){b.disabled=false;b.textContent=t;if(state==='pre'&&inp.dev!=='touch')b.focus({preventScroll:true});}});}else{b.disabled=false;b.textContent=t;}}
 /* pregunta una sola vez con qué se va a jugar */
 let trasCtl=null,avT=0;
 const CTLN={key:'teclado y mouse',pad:'mando',touch:'pantalla táctil'};
@@ -88,7 +88,7 @@ $('cKey').onclick=()=>eligeCtl('key');$('cPad').onclick=()=>eligeCtl('pad');$('c
 $('asientos').innerHTML=CAST.map(([x],i)=>`<button class="fan" id="as${i}" aria-label="${x}"></button>`).join('');CAST.forEach((_,i)=>$('as'+i).onclick=()=>NET.elige(i));
 $('games2').innerHTML=VM.order.map(k=>`<button id="h_${k}">${VM.games[k].name}</button>`).join('');VM.order.forEach(k=>$('h_'+k).onclick=()=>NET.jugar(k));
 function verSala(){const h=NET.role==='host',L=NET.gente;$('salaC').textContent=NET.code;CAST.forEach((_,i)=>{const g=L.find(g=>g.who===i),b=$('as'+i),yo=g&&g.id===NET.yo;b.disabled=!!g&&!yo;});
-  $('bJug').hidden=$('bEli').hidden=!h;$('bLink').hidden=!NET.code;$('salaE').textContent=h?'':'Espera a que empiece la copa';if(state==='menu'&&NET.on&&$('sSala').hidden)scr('sSala');}
+  $('bJug').hidden=$('bTab').hidden=$('bEli').hidden=!h;$('bLink').hidden=!NET.code;$('salaE').textContent=h?'':'Espera a que empiece la copa';if(state==='menu'&&NET.on&&$('sSala').hidden)scr('sSala');}
 const ocupado=(b,t)=>{b.dataset.t=b.dataset.t||b.textContent;b.disabled=!!t;b.textContent=t||b.dataset.t;};
 let ocup=false;
 $('bIni').onclick=()=>PT.adios(()=>conCtl(()=>{if(ocup)return;ocup=true;state='menu';scr('sTit');$('titE').textContent='Creando la fiesta…';NET.iniciar().then(()=>{$('titE').textContent='';hub();},()=>{$('titE').textContent='';NET.solo();hub();aviso('Sin conexión: jugarás contra bots.');}).finally(()=>ocup=false);}));
@@ -98,7 +98,9 @@ const entrar=()=>{const c=$('cod').value;if(c.length!==4||ocup)return;ocup=true;
 $('cod').oninput=()=>{$('cod').value=$('cod').value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if($('cod').value)$('uniE').textContent='';entrar();};
 $('sToca').onclick=PT.toca;$('bEng').onclick=()=>{state='menu';$('kLeft2').checked=cfg.left;$('kMute2').checked=cfg.mute;scr('sMenu');};$('bMenX').onclick=$('bPraX').onclick=hub;$('bPrac').onclick=()=>scr('sPrac');
 $('kLeft2').onchange=e=>{cfg.left=e.target.checked;save();showDev();};$('kMute2').onchange=e=>{cfg.mute=e.target.checked;save();audio();};
-$('bJug').onclick=()=>{if(NET.role==='host'&&!COPA.on){SFX.play('ok',1);COPA.anfitrion();}};$('sVota').onclick=()=>COPA.toca();
+$('bJug').onclick=()=>{if(NET.role==='host'&&!COPA.on){SFX.play('ok',1);COPA.anfitrion();}};$('sVota').onclick=()=>COPA.toca();$('bTab').onclick=()=>{scr('sTab');TAB.carga();};$('bTabX').onclick=()=>scr('sSala');for(const[b,m]of[['bCar','carrera'],['bPun','puntaje']])$(b).onclick=()=>{if(NET.role==='host'&&!COPA.on){SFX.play('ok',1);COPA.tablero(m);}};
+/* foto grupal: la escena sin letreros, para mandar al chat */
+$('bFoto').onclick=()=>{post.sinUI=true;post.render();gl.toBlob(async b=>{const f=new File([b],'vector-mania.png',{type:'image/png'});try{if(TACTIL&&navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f],title:'Vector Mania'});}catch(e){if(e.name==='AbortError')return;}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);aviso('Foto guardada');});post.sinUI=false;};
 /* cambiar de personaje saltando a los ocupados */
 function eligeLado(d){for(let k=1;k<5;k++){const i=(cfg.who+d*k+10)%5;if(!NET.gente.some(g=>g.who===i)){NET.elige(i);return;}}SFX.play('mal',.6);}
 $('bAnt').onclick=()=>eligeLado(-1);$('bSig').onclick=()=>eligeLado(1);$('bEli').onclick=()=>scr('sJue');$('bJueX').onclick=()=>scr('sSala');
@@ -106,7 +108,9 @@ $('bSalir').onclick=()=>NET.salir();
 $('bLink').onclick=async()=>{const u=location.origin+location.pathname+'?f='+NET.code;try{if(TACTIL&&navigator.share)await navigator.share({title:'Vector Mania',text:'Entra a la fiesta: '+NET.code,url:u});else{await navigator.clipboard.writeText(u);aviso('Link copiado');}}catch(e){if(e.name!=='AbortError')aviso('No se pudo copiar. Dicta el código: '+NET.code);}};
 if(!document.fullscreenEnabled)$('bFull').hidden=true;$('bFull').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>$('bFull').hidden=true);};
 load('combi');pick(cfg.who);size();verCtl();const PRUEBA=location.hash.startsWith('#prueba'),FCOD=(new URLSearchParams(location.search).get('f')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
-if(PRUEBA&&!location.hash.includes('entrada')){PT.salta();hub();}else{state='tocame';audio();scr('');}PT.carga();
+if(PRUEBA&&!location.hash.includes('entrada')){PT.salta();hub();}else{state='tocame';audio();scr('');}PT.carga().finally(()=>{TELON.espera--;precarga();});
+/* mientras miras ¡Tócame! y los menús, se van trayendo los escenarios */
+async function precarga(){for(const k of VM.order){if(self.noPre)return;const g=VM.games[k];while(playing())await new Promise(r=>setTimeout(r,1500));if(!root[k]&&g.kits)await kits(...g.kits).catch(()=>{});await new Promise(r=>setTimeout(r,60));}}
 /* con el link de una fiesta, después del ¡tócame! entra directo a esa sala */
 if(FCOD)$('sToca').onclick=()=>{PT.toca();setTimeout(()=>{PT.salta();irUni();$('cod').value=FCOD;entrar();},3000);};
 if(location.hash.startsWith('#prueba'))self.__g={get w(){return w},get state(){return state},get cur(){return cur},inp,cfg,frame,start,pre,ghost(v){ghost=v}};
