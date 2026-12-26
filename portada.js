@@ -19,7 +19,7 @@ const PT=(()=>{
   const BAILE=['baile','swing','break','samba','hiphop'],CIELO={tocame:'#f3f1ec',otro:'#a9b7bd'};
   /* arma todo una sola vez */
   function carga(){return listo||(listo=(async()=>{
-    const [ed,ca,co,cs,ba1,de,asf,ver,te,le,me,lo,ba]=await Promise.all([kit('edificios'),kit('calle'),kit('cohete'),kit('vector_casero'),kit('vector_barrio'),kit('vector_deportivo'),texa('asfalto'),texa('vereda'),kit('teatro'),kit('letras'),kit('menu'),texa('logo'),Promise.all(['bailes','gestos'].map(n=>fetch('assets/'+n+'.json').then(r=>r.json()))).then(L=>Object.assign({},...L)),RIG.wait]);LETRAS=le;
+    const [ed,ca,co,cs,ba1,de,asf,ver,te,le,me,lo,ba]=await Promise.all([kit('edificios'),kit('calle'),kit('cohete'),kit('vector_casero'),kit('vector_barrio'),kit('vector_deportivo'),texa('asfalto'),texa('vereda'),kit('teatro'),kit('letras'),kit('menu'),texa('logo'),Promise.all(['bailes','gestos'].map(n=>trae('assets/'+n+'.json').then(r=>r.json()))).then(L=>Object.assign({},...L)),RIG.wait]);LETRAS=le;
     for(const k in ba){const b=ba[k],i16=s=>{const x=atob(s),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return new Int16Array(u.buffer);};BAILES[k]={b:Object.fromEntries(b.b.map((n,i)=>[n,i])),c:b.b.length,n:b.n,q:i16(b.q),p:i16(b.p)};}
     scene.add(cam);cam.add(ui);ui.position.z=-5;
     /* fondo de rayos, como afiche */

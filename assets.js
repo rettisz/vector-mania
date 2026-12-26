@@ -4,7 +4,9 @@ const snap=m=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#inc
   if(gl_Position.w>0.){vec2 g=${PS1.grid};gl_Position.xy=floor(gl_Position.xy/gl_Position.w*g+.5)/g*gl_Position.w;}`);};m.customProgramCacheKey=()=>'ps1';return m;};
 const texOf=async blob=>{const im=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none'}).catch(()=>createImageBitmap(blob)),t=new THREE.Texture(im);t.flipY=false;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t;};
 /* los modelos viajan como texto (base64) para que también carguen en un link público */
-const bytes=async url=>{const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const s=atob((await r.json()).b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer;};
+/* si un archivo falla (internet flojo), insiste antes de rendirse */
+const trae=async u=>{for(let i=0;;i++){try{const r=await fetch(u);if(r.ok||i>=4)return r;}catch(e){if(i>=4)throw e;}await new Promise(s=>setTimeout(s,400*2**i));}};
+const bytes=async url=>{const r=await trae(url);if(!r.ok)throw new Error(url+' '+r.status);const s=atob((await r.json()).b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer;};
 /* devuelve {nombre: grupo} con cada objeto del archivo; lum aclara u oscurece */
 const GLBS={};
 const loadGLB=(url,lum=1)=>GLBS[url+lum]||(GLBS[url+lum]=leeGLB(url,lum).catch(e=>{delete GLBS[url+lum];throw e;}));
@@ -17,7 +19,7 @@ async function leeGLB(url,lum){
   for(const d of j.nodes){if(d.mesh===undefined)continue;const g=new THREE.Group();for(const p of j.meshes[d.mesh].primitives){const e=new THREE.BufferGeometry();e.setAttribute('position',acc(p.attributes.POSITION));e.setAttribute('normal',acc(p.attributes.NORMAL));e.setAttribute('uv',acc(p.attributes.TEXCOORD_0));e.setIndex(acc(p.indices));g.add(new THREE.Mesh(e,M[p.material]));}out[d.name]=g;}
   return out;
 }
-const loadTex=async url=>{const r=await fetch(url);if(!r.ok)throw new Error(url);return texOf(await r.blob());};
+const loadTex=async url=>{const r=await trae(url);if(!r.ok)throw new Error(url);return texOf(await r.blob());};
 /* Filtro general: la escena se dibuja chica y se agranda con píxeles nítidos, 15 bits y tramado 4x4 */
 const post=(()=>{let rt,q,c,s;const sd=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});return{
   render(){const W=innerWidth,H=innerHeight,k=PS1.h/Math.min(W,H),w=Math.round(W*k),h=Math.round(H*k);

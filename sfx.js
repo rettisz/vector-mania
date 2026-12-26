@@ -3,7 +3,7 @@ const SFX=(()=>{
   const B={},A={};let bus,amb,now='',src,ga,next=3,mot,mg,mf,pide=null,racha={};
   const V={};/* cuántas variantes tiene cada nombre: salto0, salto1… */
   function carga(){if(pide||!ac)return;bus=ac.createGain();bus.gain.value=.9;const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;bus.connect(c).connect(ac.destination);amb=ac.createGain();amb.connect(ac.destination);
-    pide=fetch('assets/fx.json').then(r=>{if(!r.ok)throw 0;return r.json();}).then(J=>{for(const k in J){const s=atob(J[k]),b=ac.createBuffer(1,s.length,22050),d=b.getChannelData(0);for(let i=0;i<s.length;i++){const x=s.charCodeAt(i)/127.5-1;d[i]=Math.sign(x)*(Math.pow(256,Math.abs(x))-1)/255;}B[k]=b;const m=k.match(/^(.*?)(\d)$/);if(m&&m[1]!=='mal'&&m[1]!=='bien')V[m[1]]=Math.max(V[m[1]]||0,+m[2]+1);}SFX.listo=true;}).catch(()=>{pide=null;});}
+    pide=trae('assets/fx.json').then(r=>{if(!r.ok)throw 0;return r.json();}).then(J=>{for(const k in J){const s=atob(J[k]),b=ac.createBuffer(1,s.length,22050),d=b.getChannelData(0);for(let i=0;i<s.length;i++){const x=s.charCodeAt(i)/127.5-1;d[i]=Math.sign(x)*(Math.pow(256,Math.abs(x))-1)/255;}B[k]=b;const m=k.match(/^(.*?)(\d)$/);if(m&&m[1]!=='mal'&&m[1]!=='bien')V[m[1]]=Math.max(V[m[1]]||0,+m[2]+1);}SFX.listo=true;}).catch(()=>{pide=null;});}
   /* v volumen, p tono, a lado (-1 a 1), t espera, d destino */
   function play(n,v=1,p=1,a=0,t=0,d){if(!SFX.listo||cfg.mute||self.noDraw||ac.state!=='running')return;const b=B[V[n]?n+(Math.random()*V[n]|0):n];if(!b)return;
     const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=p*(.95+Math.random()*.1);g.gain.value=v;s.connect(g);if(a&&ac.createStereoPanner){const q=ac.createStereoPanner();q.pan.value=clamp(a,-1,1);g.connect(q).connect(d||bus);}else g.connect(d||bus);s.start(ac.currentTime+t);return s;}
@@ -26,7 +26,7 @@ const SFX=(()=>{
     pajaros:['azotea',.55,[['perro',.2,.8,1.2],['gallo',.3,.9,1.1],['pajaro',.4,.9,1.1],['claxon',.1,.7,1]],2,5],
     selfie:['plaza',.5,[['pajaro',.35,.9,1.1],['campana',.35,.6,.8],['corneta',.18,.9,1.1],['perro',.15,.9,1.1]],2.5,6],
     malecon:['mar',.6,[['gaviota',.5,.9,1.1]],2,5],ceviche:['cocina',.38,[['sarten',.3,.9,1.1]],3,7],formas:['patio',.4,[['campana',.2,1,1.1],['pajaro',.3,.9,1.1]],4,9],dice:['teatro',.45,[['risas',.12,.9,1.1]],6,12]};
-  const DUR=14,PRE=.2,get=n=>A[n]||(A[n]=fetch('assets/a_'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((s,f)=>ac.decodeAudioData(b,s,f))).catch(()=>{delete A[n];return null;}));
+  const DUR=14,PRE=.2,get=n=>A[n]||(A[n]=trae('assets/a_'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((s,f)=>ac.decodeAudioData(b,s,f))).catch(()=>{delete A[n];return null;}));
   async function fondo(n){if(now===n)return;now=n;const o=src,g=ga;src=null;if(o){g.gain.setTargetAtTime(0,ac.currentTime,.15);o.stop(ac.currentTime+.9);}if(!n)return;const b=await get(n);if(!b||now!==n)return;src=ac.createBufferSource();src.buffer=b;src.loop=true;src.loopStart=PRE;src.loopEnd=PRE+DUR;ga=ac.createGain();ga.gain.value=0;src.connect(ga).connect(amb);src.start(0,PRE+Math.random()*8);ga.gain.setTargetAtTime(1,ac.currentTime,.3);}
   for(const k in X3.sfx){E[k]=(f,m,q)=>X3.sfx[k](f,m,q,play);F[k]=F[X3.amb[k]];}
   return{listo:false,play,B,F,get fondo(){return now;},
