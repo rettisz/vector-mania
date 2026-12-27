@@ -2,7 +2,7 @@
    build(root) una vez, start(w) por partida, pre(w) antes de cada cuadro (mira), draw(w,dt,T), hud(w), fx(f,w) por evento. */
 const mine=i=>i===cfg.who, slot=i=>i===cfg.who?0:i<cfg.who?i+1:i;   // 0 = tú, al centro
 const ROW=[0,-1,1,-2,2];                                             // slot -> columna
-const cast=root=>CAST.map(([,c],i)=>{const p=person(c,{who:RIG.names[i]});root.add(p.g);return p;});
+const cast=root=>root.P=CAST.map(([,c],i)=>{const p=person(c,{who:RIG.names[i]});root.add(p.g);return p;});
 
 /* ===== Barandal ===== */
 VM.games.combi=(()=>{
@@ -117,7 +117,7 @@ VM.games.puerta=(()=>{
     hud(w){const me=w.r[cfg.who],n=w.seats-w.in,al=Sims.puerta;chips(w.r.map(o=>({v:o.in?'✓':o.out?'✕':o.won,out:o.out})));
       warn(w.ph==='open'?(me.in?'¡Adentro!':SAY[w.k]):w.ph==='go'?(w.need?'¡Nadie subió!':'¡Arranca!'):w.pt<1?'Ronda '+w.n:'');bar(null,'',me.stun?'¡Por ahí no entras!':'');
       return {k:w.ph==='open'?1-w.pt/w.P.time:w.ph==='in'?1:0,info:w.ph==='go'?'Al fondo hay sitio':n===1?'Queda 1 asiento':'Quedan '+n+' asientos'};},
-    fx(f){const m=mine(f.i);if(f.k==='open')tone(700,980,.18,.12);if(f.k==='swap'){tone(300,900,.25,.12,'sawtooth');}if(f.k==='jump'&&m)tone(320,640,.14,.08);if(f.k==='in')tone(m?660:420,m?990:500,.16,m?.14:.05);if(f.k==='bonk'){tone(160,70,.2,m?.25:.08,'triangle');if(m)rumble(200,.8);}if(f.k==='go')tone(110,240,.8,.12,'sawtooth');if(f.k==='out'){if(m){tone(500,120,.7,.16,'sine');rumble(400,.9);}}},
+    fx(f){const m=mine(f.i);if(f.k==='vida'&&m){pop('¡Te queda una vida!',w.r[f.i].x,2.6,w.r[f.i].z,'#ffd23e');rumble(300,.8);}if(f.k==='open')tone(700,980,.18,.12);if(f.k==='swap'){tone(300,900,.25,.12,'sawtooth');}if(f.k==='jump'&&m)tone(320,640,.14,.08);if(f.k==='in')tone(m?660:420,m?990:500,.16,m?.14:.05);if(f.k==='bonk'){tone(160,70,.2,m?.25:.08,'triangle');if(m)rumble(200,.8);}if(f.k==='go')tone(110,240,.8,.12,'sawtooth');if(f.k==='out'){if(m){tone(500,120,.7,.16,'sine');rumble(400,.9);}}},
     fell:o=>'¡La combi se fue sin ti!'};
 })();
 function lerpA(a,b,k){let d=(b-a)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return a+d*Math.min(1,k);}
@@ -248,7 +248,7 @@ VM.games.pajaros=(()=>{
         for(let i=-6;i<=6;i++)pon(root,e['Azotea_'+(1+(i+10)%5)],i*4.7,-4.4-hash(i+7)*1.6,-13-hash(i+70)*4);for(let i=-7;i<=7;i++)pon(root,e['Azotea_'+(1+(i*2+15)%5)],i*5.4+2,-3-hash(i+17)*1.4,-22-hash(i+30)*3);
         for(const b of pool){borra(b.g);b.mo=['Pajaro','PajaroRojo','Paloma'].map(n=>[pon(b.g,c[n+'_Cuerpo']),...b.w.map((a,k)=>{const q=pon(a,c[n+'_Ala']);if(!k)q.scale.x=-1;return q;})]);b.mo.forEach((L,k)=>L.forEach(o=>o.visible=k===0));}};
     },
-    start(){map.clear();for(const b of pool){b.g.visible=false;b.id=-1;b.fall=0;}peek=0;cur.forEach((c,i)=>c.scale.setScalar(mine(i)?1.25:.7));inp.cx=0;inp.cy=0;},
+    start(){map.clear();for(const b of pool){b.g.visible=false;b.id=-1;b.fall=0;}peek=0;cur.forEach((c,i)=>c.scale.setScalar(w.r[i].aus?.0001:mine(i)?1.25:.7));inp.cx=0;inp.cy=0;},
     pre(){frameCam([0,3.6,0],[0,0,10],13.2,8.2,40,{b:inp.dev==='touch'&&innerHeight>innerWidth?90:6});q2.set(inp.mx,inp.my);ray.setFromCamera(q2,cam);if(ray.ray.intersectPlane(pl,q)){inp.ax=q.x;inp.ay=q.y;}inp.as=inp.dev==='touch'?.32:inp.dev==='pad'?.2:.05;},
     draw(w,dt,T){this.pre();const live=new Set(w.b.map(b=>b.id));
       for(const b of w.b){let m=pool.find(p=>p.id===b.id);if(!m){m=pool.find(p=>p.id<0);if(!m)continue;m.id=b.id;m.fall=0;m.g.visible=true;m.g.rotation.set(0,0,0);const c=['#f1d579','#e8261f','#c9ced2'][b.k],d=['#e0be55','#a80f12','#a9b0b5'][b.k];m.b.material=mat(c);if(m.mo)m.mo.forEach((L,k)=>L.forEach(o=>o.visible=k===b.k));m.w.forEach(a=>a.m.material=mat(d));m.face.visible=m.hair.visible=b.k<2;m.beak.visible=b.k===2;m.eye.forEach(e=>e.visible=b.k===2);}

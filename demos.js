@@ -4,7 +4,7 @@ const DEMO=(()=>{
   const go=(o,x,z,k=2)=>({x:clamp((x-o.x)*k,-1,1),y:clamp((o.z-z)*k,-1,1)});let tm=0,n=0,g='',b=null,pas=0,ult={};
   /* cada `cada` segundos, una vez */
   const cada=(t,s)=>{const a=Math.floor(tm/t),c=Math.floor((tm-G.DT)/t);return a!==c&&(!s||tm>s);};
-  const rival=(w,me)=>w.r[(me.id+1)%5],quietos=w=>w.r.map(()=>({...Sims.NIL}));
+  const rival=(w,me)=>{for(let k=1;k<5;k++){const o=w.r[(me.id+k)%5];if(!o.aus)return o;}return w.r[(me.id+1)%5];},quietos=w=>w.r.map(()=>({...Sims.NIL}));
   const puerta=k=>w=>{w.d.k=w.k=k;w.d.sw=null;w.d.fake=null;w.d.x=0;w.pt=.7;w.r.forEach((o,i)=>{o.x=(i-2)*2.2;o.z=5.2;});};
   const entra=(w,o,s)=>{const op=w.ph==='open',r=go(o,w.bus>-8?w.bus:0,op?0:1.7);return{x:r.x,y:op&&Math.abs(o.x-w.bus)<.4||!op?r.y:0,b:s===1&&o.z<2,aP:s===2&&op&&o.z<1.3&&!o.air&&Math.abs(o.x-w.bus)<.4};};
   /* repite la secuencia con calma, para que se entienda */

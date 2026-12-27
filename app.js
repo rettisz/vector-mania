@@ -43,7 +43,7 @@ function tick(dt){
   if(state!=='run')return;
   acc=Math.min(acc+dt,.1);const D=G.DT;$('bAgain2').hidden=NET.on;
   if(NET.role==='guest'){while(acc>=D&&!w.over){acc-=D;take();NET.paso(inp,D);}NET.manda(dt);return;}
-  while(acc>=D&&state==='run'){acc-=D;take();const ins=w.r.map((o,i)=>mine(i)&&!ghost?inp:(NET.on&&NET.entrada(i))||bots[i](w));G.step(w,ins,D);if(NET.on)NET.pasos(ins,D);
+  while(acc>=D&&state==='run'){acc-=D;take();const ins=w.r.map((o,i)=>o.aus?Sims.NIL:mine(i)&&!ghost?inp:(NET.on&&NET.entrada(i))||bots[i](w));G.step(w,ins,D);if(NET.on)NET.pasos(ins,D);
     for(const f of w.fx){conSfx(f.k,()=>V.fx(f,w));SFX.ev(f);if(f.k==='out'&&mine(f.i)&&!w.over){$('fT').textContent=V.fell(w.r[f.i]);$('fell').hidden=false;}}
     if(w.over){state='over';overT=w.r[cfg.who].out?1.1:.8;}}
   if(NET.on)NET.envia(dt,w.over);
@@ -53,11 +53,13 @@ function frame(now){
   const port=MENUS.includes(state)&&PT.listo;PT.pone(port);const cop=state==='copa'&&COPA.listo&&!!COPA.tono();if(!port)COPA.pone(cop);TELON.paso(dt);COPA.paso(dt);
   if(state==='pre'&&DEMO.on){DEMO.corre(dt);V.hud(w,dt);warn('');danger(0);}else if(state==='pre'){w.demo=(w.demo||0)+dt;let n=Math.min(3,Math.round(dt/G.DT));while(n-->0&&!w.over)G.step(w,bots.map(b=>b(w)),G.DT);if(w.over)fresh(Math.random()*1e9|0);}
   document.body.classList.toggle('sinnom',state==='run'&&w.time>4);
-  if(port)PT.draw(dt,VM.T);else if(cop)COPA.draw(dt,VM.T);else{NET.suave(d,1);V.draw(w,d,VM.T);NET.suave(d,-1);}drawBits(d);if(VM.jolt>.02&&cur!=='combi'&&!calm)gl.style.transform=`translate(${Math.sin(VM.T*70)*VM.jolt*6}px,${Math.cos(VM.T*60)*VM.jolt*5}px)`;else if(gl.style.transform)gl.style.transform='';
+  if(port)PT.draw(dt,VM.T);else if(cop)COPA.draw(dt,VM.T);else{NET.suave(d,1);V.draw(w,d,VM.T);NET.suave(d,-1);sinellos();}drawBits(d);if(VM.jolt>.02&&cur!=='combi'&&!calm)gl.style.transform=`translate(${Math.sin(VM.T*70)*VM.jolt*6}px,${Math.cos(VM.T*60)*VM.jolt*5}px)`;else if(gl.style.transform)gl.style.transform='';
   if(![...MENUS,'pre','end','copa'].includes(state)){const h=V.hud(w,d);$('prog').firstChild.style.transform=`scaleX(${clamp(h.k,0,1)})`;if(h.info)txt('info',h.info);if(state==='count')warn(count>.7?'¿Listos?':'¡Ya!');}else if(!port)noTags();
   MUS.step(dt);if(!self.noDraw){poseAll(VM.T||0);if(H3.on)H3.sigue(VM.T||0,dt);post.render();}
   SFX.step(dt);
 }
+/* el que no juega no se ve: ni él, ni su nombre, ni sus cosas */
+function sinellos(){for(let i=0;i<5;i++)if(w.r[i]&&w.r[i].aus){const P=root[cur].P;if(P&&P[i]){P[i].g.visible=false;if(P[i].so)P[i].so.visible=false;}tags[i].style.display='none';if(V.vacio)V.vacio(i,w);}}
 function size(){const W=innerWidth,H=innerHeight;rend.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();}
 addEventListener('resize',size);
 /* el navegador solo deja sonar después del primer toque o tecla */
@@ -94,7 +96,10 @@ $('games2').innerHTML=VM.order.map(k=>`<button id="h_${k}">${VM.games[k].name}</
 function verSala(){const h=NET.role==='host',L=NET.gente;$('salaC').textContent=NET.code;CAST.forEach((_,i)=>{const g=L.find(g=>g.who===i),b=$('as'+i),yo=g&&g.id===NET.yo;b.disabled=!!g&&!yo;});
   $('bJug').hidden=$('bTab').hidden=$('bEli').hidden=!h;$('bLink').hidden=!NET.code;lista();$('salaE').textContent=h?'':'Espera a que empiece la copa';if(state==='menu'&&NET.on&&$('sSala').hidden)scr('sSala');}
 /* menú desplegable con los que están en la sala. Se abre solo unos segundos cuando llega alguien */
-let genT=0;function lista(){const L=NET.gente;$('bGen').textContent='Jugadores '+L.length+' de 5';$('genL').innerHTML=CAST.map(([x,c],i)=>[L.find(g=>g.who===i),x,c]).sort((a,b)=>(a[0]?L.indexOf(a[0]):9)-(b[0]?L.indexOf(b[0]):9)).map(([g,x,c])=>`<div class="tb${g?'':' bot'}" style="--c:${g?c:'#8c8478'}"><span>${x}</span><b>${!g?'Bot':g.id===NET.yo?'Tú':g.id==='h'?'Anfitrión':'Conectado'}</b></div>`).join('');}
+let genT=0;function lista(){const L=NET.gente,h=NET.role==='host';$('bGen').textContent='Jugadores '+L.length+' de '+CAST.filter((_,i)=>Sims.hay(i)).length;$('genL').innerHTML=CAST.map(([x,c],i)=>[L.find(g=>g.who===i),x,c,i]).sort((a,b)=>(a[0]?L.indexOf(a[0]):9)-(b[0]?L.indexOf(b[0]):9)).map(([g,x,c,i])=>`<div class="tb${g?'':' bot'}" style="--c:${g?c:'#8c8478'}"><span>${x}</span><b>${!g?(NET.sin.has(i)?'No juega':'Bot'):g.id===NET.yo?'Tú':g.id==='h'?'Anfitrión':'Conectado'}</b>${h&&!g?`<button data-bot="${i}">${NET.sin.has(i)?'Poner':'Quitar'}</button>`:''}</div>`).join('')+(h&&L.length>1&&L.length<5?`<button id="bBots">${CAST.some((_,i)=>!L.find(g=>g.who===i)&&!NET.sin.has(i))?'Quitar todos los bots':'Poner bots'}</button>`:'');
+  document.querySelectorAll('#genL [data-bot]').forEach(b=>b.onclick=()=>quita([+b.dataset.bot],b.textContent==='Quitar'));if($('bBots'))$('bBots').onclick=()=>quita(CAST.map((_,i)=>i).filter(i=>!L.find(g=>g.who===i)),$('bBots').textContent!=='Poner bots');CAST.forEach((_,i)=>$('as'+i).hidden=NET.sin.has(i));}
+/* siempre quedan dos: uno solo no compite con nadie */
+function quita(q,fuera){clearTimeout(genT);genT=0;const m=NET.bots(q,fuera);SFX.play(m?'mal':'ok',.7);if(m)aviso(m);}
 function abreGen(on,seg=0){clearTimeout(genT);$('genL').hidden=!on;$('bGen').setAttribute('aria-expanded',on);if(on&&seg)genT=setTimeout(()=>abreGen(false),seg*1000);}
 $('bGen').onclick=()=>{SFX.play('clic',.7);abreGen($('genL').hidden);};
 function llegaGente(i){const n=CAST[i][0];aviso(n==='Rabo'?'¡Rabo entró! Jura que llegó primero.':'¡'+n+' entró a la fiesta!');SFX.play('timbre',1);SFX.play('aplauso',.5,1,0,.35);rumble(180,.6);PT.llega(i);if($('genL').hidden||genT)abreGen(true,5);if(document.hidden)document.title='¡'+n+' entró! · Vector Mania';}

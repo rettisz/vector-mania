@@ -161,7 +161,7 @@ VM.games.cohete=(()=>{
       if(!$('pa').hidden)txt('pa',has?'Lanzar':'Esquivar');warn(state!=='run'?'':w.ph==='boom'?'¡BUUUM!':has?'¡Lánzalo!':w.pt<1?'¡Corre!':'',has?'rojo':'');bar(null,'',!me.out&&!has&&me.dcd>0?'Esquive cargando':'');danger(has?.35+.3*Math.sin(VM.T*12):0);
       return{k:0,info:'Quedan '+w.r.filter(o=>!o.out).length};},
     fx(f,w){const m=mine(f.i),o=w.r[f.i];if(f.k==='throw'&&(m||!0))tone(500,1300,.18,m?.13:.05,'sawtooth');if(f.k==='give'){if(m){tone(300,150,.2,.18);rumble(200,.9);if(f.why==='back')pop('¡Regresó!',o.x,3.2,o.z,'#ff8a80');}else if(f.why==='pass')tone(420,300,.1,.06);}if(f.k==='dash'&&m)tone(320,720,.12,.09);
-      if(f.k==='boom'){VM.jolt=1.6;tone(160,35,.9,.35,'sawtooth');tone(1400,200,.5,.12,'square',.25);const b=w.boom;for(let i=0;i<3;i++)burst(b.x,1.4,b.z,NEON[(f.i+i)%5],16,8,.22,7);if(!self.noDraw)for(let i=0;i<4;i++)fw.push({t:.35+i*.2,x:b.x+(i-1.5)*2.2,y:5+i%2*1.2,z:b.z-3,c:NEON[i]});if(m)rumble(600,1);}},
+      if(f.k==='vida'&&m)pop('¡Te queda una vida!',w.r[f.i].x,2.6,w.r[f.i].z,'#ffd23e');if(f.k==='boom'){VM.jolt=1.6;tone(160,35,.9,.35,'sawtooth');tone(1400,200,.5,.12,'square',.25);const b=w.boom;for(let i=0;i<3;i++)burst(b.x,1.4,b.z,NEON[(f.i+i)%5],16,8,.22,7);if(!self.noDraw)for(let i=0;i<4;i++)fw.push({t:.35+i*.2,x:b.x+(i-1.5)*2.2,y:5+i%2*1.2,z:b.z-3,c:NEON[i]});if(m)rumble(600,1);}},
     fell:o=>'¡Te explotó en la mano! Duraste '+Math.round(o.outT)+' s'};
 })();
 VM.order=['combi','puerta','rappi','ceviche','malecon','selfie','dice','formas','pajaros','cohete'];

@@ -1,7 +1,7 @@
 /* EN LÍNEA. El que inicia la fiesta manda: corre las reglas y los bots. Los demás predicen lo suyo al instante y se corrigen con lo que él envía.
    PeerJS solo presenta a los navegadores con el código; después hablan directo entre ellos. */
 const NET=(()=>{
-  const VER=2,PRE='vectormania-',ABC='ACEFHKLMPRTXY',FIJO={P:1,tr:1,ob:1,c:1,fx:1};
+  const VER=3,PRE='vectormania-',ABC='ACEFHKLMPRTXY',FIJO={P:1,tr:1,ob:1,c:1,fx:1};
   let peer=null,yo='h',jefe=null,gente=[],conns=new Map(),n=0,todos=null,wk=null,latido=0;
   let last={},base={},sello={},hist=[],seq=0,mand=[],env=0,ajenos=[],pend=[],pred={},err=[],esperaT=0;
   const N={role:null,code:'',get on(){return !!N.role;},get gente(){return gente;},get yo(){return yo;},ms:0};
@@ -19,31 +19,35 @@ const NET=(()=>{
   function aplica(a,d){for(const k in d){const v=d[k];if(v&&v.$d){const m=new Map((a[k]||[]).map(o=>[String(o.id),o]));for(const i in v.$d)m.set(i,{...(m.get(i)||{}),...v.$d[i]});a[k]=v.$i?v.$i.map(i=>m.get(String(i))):[...m.values()];}else a[k]=v;}}
 
   /* ---- sala ---- */
+  /* personajes sin bot: los elige el anfitrión y vale para todos */
+  let sin=new Set();Object.defineProperty(N,'sin',{get:()=>sin});Sims.hay=i=>!N.on||!sin.has(i)||gente.some(g=>g.who===i);
+  N.bots=(q,quita)=>{if(N.role!=='host'||state!=='menu')return'Solo se cambia en la sala.';const s=new Set(sin);for(const i of q)if(!gente.some(g=>g.who===i))quita?s.add(i):s.delete(i);if(5-s.size<2)return'Falta un rival: invita a alguien o deja un bot.';sin=s;sala();return'';};
+  const ocupa=(de,a)=>{if(sin.has(a)){sin.delete(a);if(de>=0)sin.add(de);}};
   const libre=p=>{const u=new Set(gente.map(g=>g.who));if(p>=0&&p<5&&!u.has(p))return p;for(let i=0;i<5;i++)if(!u.has(i))return i;return -1;};
-  const sala=()=>{faltan();atodos({t:'sala',g:gente});pinta();};
+  const sala=()=>{faltan();atodos({t:'sala',g:gente,s:[...sin]});pinta();};
   /* avisa quién llega y quién se va, en la pantalla de todos */
-  let antes=null;function novedades(){const a=new Map(gente.map(g=>[g.id,g.who]));if(antes&&gente.length){for(const[id,q]of a)if(!antes.has(id)&&id!==yo)llegaGente(q);for(const[id,q]of antes)if(!a.has(id)&&id!==yo)aviso(CAST[q][0]+' se fue. Entra un bot.');}antes=gente.length?a:null;}
+  let antes=null;function novedades(){const a=new Map(gente.map(g=>[g.id,g.who]));if(antes&&gente.length){for(const[id,q]of a)if(!antes.has(id)&&id!==yo)llegaGente(q);for(const[id,q]of antes)if(!a.has(id)&&id!==yo)aviso(CAST[q][0]+' se fue. '+(sin.has(q)?'':'Entra un bot.'));}antes=gente.length?a:null;}
   function pinta(){novedades();const m=gente.find(g=>g.id===yo);if(m&&m.who!==cfg.who){cfg.who=m.who;if(state==='menu'&&V)V.start(w);}verSala();}
   const mejor=async(o)=>{await falta();return new Peer(o.id,{debug:0,...(location.hash.includes('local')?{host:'127.0.0.1',port:9000,path:'/'}:{})});};
   const falta=()=>self.Peer?Promise.resolve():new Promise((s,f)=>{const e=document.createElement('script');e.src='peerjs.min.js';e.onload=s;e.onerror=()=>f({type:'lib'});document.head.append(e);});
   const MAL={'peer-unavailable':'No existe una fiesta con ese código.',lleno:'La fiesta ya está llena.',version:'Tienen versiones distintas del juego. Recarguen la página los dos.',jugando:'Están en medio de un minijuego. Prueba en un minuto.'};
   const queja=e=>MAL[e&&e.type]||'No se pudo conectar. Revisa tu internet e inténtalo de nuevo.';
-  function salir(msg){const r=N.role;N.role=null;COPA.para();votos=null;if(r==='host')atodos({t:'chau'});const p=peer;peer=null;jefe=null;conns.clear();gente=[];antes=null;if(wk){wk.terminate();wk=null;}setTimeout(()=>p&&p.destroy(),200);if(r){$('fell').hidden=true;hub();}if(msg)aviso(msg);}
+  function salir(msg){const r=N.role;N.role=null;COPA.para();votos=null;if(r==='host')atodos({t:'chau'});const p=peer;peer=null;jefe=null;conns.clear();gente=[];antes=null;sin.clear();if(wk){wk.terminate();wk=null;}setTimeout(()=>p&&p.destroy(),200);if(r){$('fell').hidden=true;hub();}if(msg)aviso(msg);}
   const vivo=()=>{clearInterval(latido);latido=setInterval(()=>{if(!N.role)return clearInterval(latido);const t=Date.now();if(N.role==='host'){for(const[id,c]of conns){manda(c.c,{t:'p',a:t});if(t-c.vio>12000)fuera(id);}}else if(jefe){if(t-jefe.vio>12000)salir('Se cortó la conexión con la fiesta.');}},2000);
     /* si alguien cambia de pestaña, la partida de los demás no se congela */
     if(!wk)try{wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'])));wk.onmessage=()=>{if(document.hidden&&N.role){self.noDraw=true;frame(performance.now());self.noDraw=false;}};}catch{}};
   function fuera(id){const c=conns.get(id);if(!c)return;conns.delete(id);const g=gente.find(g=>g.id===id);if(preg&&g&&preg.q.delete(g.who)&&!preg.q.size)preg.fin();gente=gente.filter(g=>g.id!==id);try{c.c.close();}catch{}sala();revisa();}
 
   N.iniciar=()=>new Promise((ok,mal)=>{let k=0;const prueba=async()=>{const code=Array.from({length:4},()=>ABC[Math.random()*ABC.length|0]).join('');let p;try{p=await mejor({id:PRE+code});}catch(e){return mal(queja(e));}const to=setTimeout(()=>{p.destroy();mal(queja());},12000);
-      p.on('open',()=>{clearTimeout(to);peer=p;yo='h';N.role='host';N.code=code;conns.clear();gente=[{id:'h',who:cfg.who}];vivo();pinta();ok(code);});
+      p.on('open',()=>{clearTimeout(to);peer=p;yo='h';N.role='host';N.code=code;conns.clear();sin.clear();gente=[{id:'h',who:cfg.who}];vivo();pinta();ok(code);});
       p.on('error',e=>{clearTimeout(to);if(e.type==='unavailable-id'&&k++<5){p.destroy();prueba();}else if(!N.role){p.destroy();mal(queja(e));}});p.on('disconnected',()=>{if(N.role&&peer===p)setTimeout(()=>{try{peer===p&&!p.destroyed&&p.reconnect();}catch{}},1500);});
       p.on('connection',c=>{c.on('open',()=>{const o={c,q:[],cur:{...Sims.NIL},ack:0,vio:Date.now(),listo:0};c.on('data',m=>{if(m&&typeof m==='object'){o.vio=Date.now();delHuesped(c.peer,o,m);}});c.on('close',()=>fuera(c.peer));});});};prueba();});
   function delHuesped(id,o,m){
     if(m.t==='hola'){const no=m.v!==VER?'version':state!=='menu'&&state!=='end'?'jugando':gente.length>=5?'lleno':'';if(no){manda(o.c,{t:'no',q:no});return setTimeout(()=>o.c.close(),400);}
-      if(conns.has(id))return;conns.set(id,o);gente.push({id,who:libre(m.who|0)});manda(o.c,{t:'tu',id});sala();return;}
+      if(conns.has(id))return;conns.set(id,o);{const q=libre(m.who|0);ocupa(-1,q);gente.push({id,who:q});}manda(o.c,{t:'tu',id});sala();return;}
     if(!conns.has(id))return;
     if(m.t==='voto')cuenta(id,m.id);if(m.t==='resp')anota(id,m.id,clamp(m.v|0,0,4));if(m.t==='visto'&&m.n===n){o.visto=n;vistos();}
-    if(m.t==='who'){const g=gente.find(g=>g.id===id),i=m.who|0;if(g&&state==='menu'&&i>=0&&i<5&&!gente.some(x=>x.who===i)){g.who=i;sala();}}
+    if(m.t==='who'){const g=gente.find(g=>g.id===id),i=m.who|0;if(g&&state==='menu'&&i>=0&&i<5&&!gente.some(x=>x.who===i)){ocupa(g.who,i);g.who=i;sala();}}
     if(m.t==='listo'&&m.n===n){o.listo=n;revisa();}
     if(m.t==='o')o.ms=Date.now()-num(m.a);
     if(m.t==='in'&&m.n===n&&Array.isArray(m.q)){let s=num(m.s);for(const e of m.q.slice(0,60)){if(!Array.isArray(e))continue;const f=e[3]|0,q={x:entre(e[1]),y:entre(e[2]),a:!!(f&1),b:!!(f&2),aP:!!(f&4),bP:!!(f&8),pose:clamp((e[4]|0),-1,3),ax:clamp(num(e[5]),-20,20),ay:clamp(num(e[6]),-20,20),as:clamp(num(e[7]),0,.4)};for(let k=clamp(e[0]|0,1,240);k-->0;)o.q.push({s:s++,q});}}
@@ -54,7 +58,7 @@ const NET=(()=>{
       c.on('close',()=>{if(N.role==='guest'&&peer===p)salir('Se acabó la fiesta: el anfitrión se fue.');else no();});});});
   function delJefe(m){
     if(m.t==='p'){manda(jefe.c,{t:'o',a:m.a});return;}
-    if(m.t==='sala'&&Array.isArray(m.g)){gente=m.g.filter(g=>g&&g.who>=0&&g.who<5);pinta();}
+    if(m.t==='sala'&&Array.isArray(m.g)){gente=m.g.filter(g=>g&&g.who>=0&&g.who<5);sin=new Set((m.s||[]).filter(i=>i>=0&&i<5));pinta();}
     if(m.t==='prep'&&VM.games[m.g])prepara(m);if(m.t==='ya'&&m.n===n&&todos)arranca();
     if(m.t==='s'&&m.n===n)llega(m);if(m.t==='hub'){COPA.para();cortina(hub);}if(m.t==='copa'&&m.d){COPA.on=true;(m.d.s?TAB.carga():COPA.carga()).then(()=>{if(N.role)COPA.etapa(m.d);});}if(m.t==='pasa')COPA.pasa(m.d);if(m.t==='tut'&&m.n===n)COPA.tutorial(cur,visto,'t'+n);if(m.t==='chau')salir('Se acabó la fiesta: el anfitrión se fue.');
   }
@@ -71,8 +75,8 @@ const NET=(()=>{
   const anota=(quien,id,v)=>{const g=gente.find(g=>g.id===quien);if(!preg||preg.id!==id||!g||!preg.q.has(g.who))return;preg.r[g.who]=v;preg.q.delete(g.who);if(!preg.q.size)preg.fin();};
   N.resp=(id,v)=>{if(N.role==='guest')manda(jefe.c,{t:'resp',id,v});else anota('h',id,v);};
   /* sin internet también se juega la copa, contra bots */
-  N.solo=()=>{antes=null;yo='h';N.role='host';N.code='';conns.clear();gente=[{id:'h',who:cfg.who}];vivo();pinta();};
-  N.salir=()=>salir();N.elige=i=>{if(N.role==='guest')manda(jefe.c,{t:'who',who:i});else if(!gente.some(g=>g.who===i)){gente[0].who=i;save();sala();}};
+  N.solo=()=>{antes=null;sin.clear();yo='h';N.role='host';N.code='';conns.clear();gente=[{id:'h',who:cfg.who}];vivo();pinta();};
+  N.salir=()=>salir();N.elige=i=>{if(N.role==='guest')manda(jefe.c,{t:'who',who:i});else if(!gente.some(g=>g.who===i)){ocupa(gente[0].who,i);gente[0].who=i;save();sala();}};
   N.sala=()=>{if(N.role==='host')atodos({t:'hub'});};
 
   /* ---- empezar todos juntos ---- */
