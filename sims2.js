@@ -39,15 +39,17 @@
   /* ===== 12. Parapente ===== */
   S.parapente=(()=>{
     const DEF={largo:190,aire:1,aves:1},PAR=[['largo','Distancia a la cruz',120,300,10,' m'],['aire','Fuerza de las corrientes',.5,1.6,.05],['aves','Cantidad de gaviotas',0,2,.1]];
-    const R={X:6.5,v:9,sink:1.15,sube:3.4,T:50};
+    const R={X:8,v:9,sink:1.15,sube:3.4,T:50};
     function make(seed,P,n){const r=rng(seed),L=P.largo,c=[],ob=[];for(let d=20,s=1;d<L-26;d+=15+r()*6){const x=(r()*2-1)*5;c.push({d,x,y:0});if(r()<.35)c.push({d,x:x>0?x-6:x+6,y:0});if(r()<.75*P.aves)ob.push({d:d+7+r()*3,x:(r()*2-1)*3,a:1.5+r()*2.5,f:1+r()*1.3,p:r()*6});if(r()<.35*P.aves)ob.push({d:d+10,x:(r()*2-1)*4,a:2,f:1.6,p:r()*6});s++;}
-      return{P,rng:r,time:0,over:false,fx:[],c,ob,L,r:gente(n,i=>({x:(i-(n-1)/2)*2.9,y:14,d:0,v:R.v,g:-1,inm:0,done:false,dist:99}))};}
+      return{P,rng:r,time:0,over:false,fx:[],c,ob,L,r:gente(n,i=>({x:(i-(n-1)/2)*3.4,y:14,d:0,v:R.v,g:-1,imp:0,inm:0,done:false,dist:99}))};}
     const ox=(b,t)=>b.x+Math.sin(t*b.f+b.p)*b.a;
     function step(w,ins,dt){w.fx.length=0;w.time+=dt;for(const o of w.r){if(o.done)continue;const q=ins[o.id]||NIL,pi=q.a?1:0,fr=q.b&&!q.a?1:0;o.inm=Math.max(0,o.inm-dt);o.stun=Math.max(0,o.stun-dt);
-        o.v+=((R.v+4*pi-3.2*fr)-o.v)*Math.min(1,dt*3);o.vx+=(clamp(q.x,-1,1)*5.6*(o.stun?.25:1)-o.vx)*Math.min(1,dt*5);o.x=clamp(o.x+o.vx*dt,-R.X,R.X);const d0=o.d;o.d+=o.v*dt;o.y=Math.min(17,o.y-(R.sink+3.4*pi-.42*fr)*dt);
-        w.c.forEach((g,k)=>{if(k>o.g&&d0<g.d&&o.d>=g.d&&Math.abs(o.x-g.x)<1.45){o.g=k;o.y=Math.min(17,o.y+R.sube*w.P.aire);w.fx.push({k:'sube',i:o.id});}});
-        if(!o.inm)for(const b of w.ob)if(Math.abs(b.d-o.d)<.7&&Math.abs(ox(b,w.time)-o.x)<.95){o.inm=1.2;o.stun=.6;o.y-=1.8;o.v*=.5;w.fx.push({k:'ave',i:o.id});break;}
+        o.v+=((R.v+4*pi-3.2*fr)-o.v)*Math.min(1,dt*3);o.vx+=(clamp(q.x,-1,1)*5.6*(o.stun?.25:1)-o.vx)*Math.min(1,dt*5);o.x=clamp(o.x+o.vx*dt,-R.X,R.X);const d0=o.d,su=Math.min(o.imp,9*dt);o.imp-=su;o.d+=o.v*dt;o.y=Math.min(17,o.y+su-(R.sink+3.4*pi-.42*fr)*dt);
+        w.c.forEach((g,k)=>{if(k>o.g&&d0<g.d&&o.d>=g.d&&Math.abs(o.x-g.x)<1.45){o.g=k;o.imp+=R.sube*w.P.aire;w.fx.push({k:'sube',i:o.id});}});
+        if(!o.inm)for(const b of w.ob)if(Math.abs(b.d-o.d)<.7&&Math.abs(ox(b,w.time)-o.x)<.95){o.inm=1.2;o.stun=.6;o.imp=0;o.y-=.9;o.v*=.5;w.fx.push({k:'ave',i:o.id});break;}
         if(o.y<=0){o.y=0;o.done=true;o.dist=Math.hypot(o.d-w.L,o.x);o.score=Math.max(0,Math.round(100-7*o.dist));w.fx.push({k:'aterriza',i:o.id,p:o.score});}}
+      /* dos velas no caben en el mismo sitio: se empujan de costado */
+      for(let i=0;i<w.r.length;i++)for(let j=i+1;j<w.r.length;j++){const a=w.r[i],b=w.r[j];if(a.done||b.done||Math.abs(a.d-b.d)>2.6||Math.abs(a.y-b.y)>3)continue;const x=b.x-a.x,f=2.7-Math.abs(x);if(f>0){const s=(x>=0?1:-1)*Math.min(f*.5,3.2*dt);a.x=clamp(a.x-s,-R.X,R.X);b.x=clamp(b.x+s,-R.X,R.X);}}
       if(w.r.every(o=>o.done)||w.time>R.T)w.over=true;}
     function bot(seed,skill,i){const r=rng(seed),q=mk(),b=ruido(r,skill),e=(r()*2-1)*(1.1-b)*9;let des=0,re=0;return w=>{const o=w.r[i];q.x=0;q.a=q.b=false;if(o.done)return q;const f=w.L+e-o.d,ne=f/7.8,g=w.c.find((g,k)=>k>o.g&&g.d>o.d+1&&g.d<o.d+24);if(w.time>re){re=w.time+.6;des=(r()*2-1)*(1-b)*2;}let tx=0;if(g&&o.y<ne+1)tx=g.x+des*.5;else if(f<40)tx=des*.4;else tx=o.x;
         for(const a of w.ob)if(a.d>o.d&&a.d-o.d<8){const x=ox(a,w.time+(a.d-o.d)/9);if(Math.abs(x-o.x)<1.4&&r()<b)tx=o.x+(o.x>x?2.5:-2.5);}

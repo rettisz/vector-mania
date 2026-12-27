@@ -21,16 +21,18 @@ const NET=(()=>{
   /* ---- sala ---- */
   const libre=p=>{const u=new Set(gente.map(g=>g.who));if(p>=0&&p<5&&!u.has(p))return p;for(let i=0;i<5;i++)if(!u.has(i))return i;return -1;};
   const sala=()=>{faltan();atodos({t:'sala',g:gente});pinta();};
-  function pinta(){const m=gente.find(g=>g.id===yo);if(m&&m.who!==cfg.who){cfg.who=m.who;if(state==='menu'&&V)V.start(w);}verSala();}
+  /* avisa quién llega y quién se va, en la pantalla de todos */
+  let antes=null;function novedades(){const a=new Map(gente.map(g=>[g.id,g.who]));if(antes&&gente.length){for(const[id,q]of a)if(!antes.has(id)&&id!==yo)llegaGente(q);for(const[id,q]of antes)if(!a.has(id)&&id!==yo)aviso(CAST[q][0]+' se fue. Entra un bot.');}antes=gente.length?a:null;}
+  function pinta(){novedades();const m=gente.find(g=>g.id===yo);if(m&&m.who!==cfg.who){cfg.who=m.who;if(state==='menu'&&V)V.start(w);}verSala();}
   const mejor=async(o)=>{await falta();return new Peer(o.id,{debug:0,...(location.hash.includes('local')?{host:'127.0.0.1',port:9000,path:'/'}:{})});};
   const falta=()=>self.Peer?Promise.resolve():new Promise((s,f)=>{const e=document.createElement('script');e.src='peerjs.min.js';e.onload=s;e.onerror=()=>f({type:'lib'});document.head.append(e);});
   const MAL={'peer-unavailable':'No existe una fiesta con ese código.',lleno:'La fiesta ya está llena.',version:'Tienen versiones distintas del juego. Recarguen la página los dos.',jugando:'Están en medio de un minijuego. Prueba en un minuto.'};
   const queja=e=>MAL[e&&e.type]||'No se pudo conectar. Revisa tu internet e inténtalo de nuevo.';
-  function salir(msg){const r=N.role;N.role=null;COPA.para();votos=null;if(r==='host')atodos({t:'chau'});const p=peer;peer=null;jefe=null;conns.clear();gente=[];if(wk){wk.terminate();wk=null;}setTimeout(()=>p&&p.destroy(),200);if(r){$('fell').hidden=true;hub();}if(msg)aviso(msg);}
+  function salir(msg){const r=N.role;N.role=null;COPA.para();votos=null;if(r==='host')atodos({t:'chau'});const p=peer;peer=null;jefe=null;conns.clear();gente=[];antes=null;if(wk){wk.terminate();wk=null;}setTimeout(()=>p&&p.destroy(),200);if(r){$('fell').hidden=true;hub();}if(msg)aviso(msg);}
   const vivo=()=>{clearInterval(latido);latido=setInterval(()=>{if(!N.role)return clearInterval(latido);const t=Date.now();if(N.role==='host'){for(const[id,c]of conns){manda(c.c,{t:'p',a:t});if(t-c.vio>12000)fuera(id);}}else if(jefe){if(t-jefe.vio>12000)salir('Se cortó la conexión con la fiesta.');}},2000);
     /* si alguien cambia de pestaña, la partida de los demás no se congela */
     if(!wk)try{wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'])));wk.onmessage=()=>{if(document.hidden&&N.role){self.noDraw=true;frame(performance.now());self.noDraw=false;}};}catch{}};
-  function fuera(id){const c=conns.get(id);if(!c)return;conns.delete(id);const g=gente.find(g=>g.id===id);if(preg&&g&&preg.q.delete(g.who)&&!preg.q.size)preg.fin();gente=gente.filter(g=>g.id!==id);try{c.c.close();}catch{}if(g)aviso(CAST[g.who][0]+' se fue. Entra un bot.');sala();revisa();}
+  function fuera(id){const c=conns.get(id);if(!c)return;conns.delete(id);const g=gente.find(g=>g.id===id);if(preg&&g&&preg.q.delete(g.who)&&!preg.q.size)preg.fin();gente=gente.filter(g=>g.id!==id);try{c.c.close();}catch{}sala();revisa();}
 
   N.iniciar=()=>new Promise((ok,mal)=>{let k=0;const prueba=async()=>{const code=Array.from({length:4},()=>ABC[Math.random()*ABC.length|0]).join('');let p;try{p=await mejor({id:PRE+code});}catch(e){return mal(queja(e));}const to=setTimeout(()=>{p.destroy();mal(queja());},12000);
       p.on('open',()=>{clearTimeout(to);peer=p;yo='h';N.role='host';N.code=code;conns.clear();gente=[{id:'h',who:cfg.who}];vivo();pinta();ok(code);});
@@ -38,7 +40,7 @@ const NET=(()=>{
       p.on('connection',c=>{c.on('open',()=>{const o={c,q:[],cur:{...Sims.NIL},ack:0,vio:Date.now(),listo:0};c.on('data',m=>{if(m&&typeof m==='object'){o.vio=Date.now();delHuesped(c.peer,o,m);}});c.on('close',()=>fuera(c.peer));});});};prueba();});
   function delHuesped(id,o,m){
     if(m.t==='hola'){const no=m.v!==VER?'version':state!=='menu'&&state!=='end'?'jugando':gente.length>=5?'lleno':'';if(no){manda(o.c,{t:'no',q:no});return setTimeout(()=>o.c.close(),400);}
-      if(conns.has(id))return;conns.set(id,o);gente.push({id,who:libre(m.who|0)});manda(o.c,{t:'tu',id});sala();SFX.play('timbre',.9);return;}
+      if(conns.has(id))return;conns.set(id,o);gente.push({id,who:libre(m.who|0)});manda(o.c,{t:'tu',id});sala();return;}
     if(!conns.has(id))return;
     if(m.t==='voto')cuenta(id,m.id);if(m.t==='resp')anota(id,m.id,clamp(m.v|0,0,4));if(m.t==='visto'&&m.n===n){o.visto=n;vistos();}
     if(m.t==='who'){const g=gente.find(g=>g.id===id),i=m.who|0;if(g&&state==='menu'&&i>=0&&i<5&&!gente.some(x=>x.who===i)){g.who=i;sala();}}
@@ -69,7 +71,7 @@ const NET=(()=>{
   const anota=(quien,id,v)=>{const g=gente.find(g=>g.id===quien);if(!preg||preg.id!==id||!g||!preg.q.has(g.who))return;preg.r[g.who]=v;preg.q.delete(g.who);if(!preg.q.size)preg.fin();};
   N.resp=(id,v)=>{if(N.role==='guest')manda(jefe.c,{t:'resp',id,v});else anota('h',id,v);};
   /* sin internet también se juega la copa, contra bots */
-  N.solo=()=>{yo='h';N.role='host';N.code='';conns.clear();gente=[{id:'h',who:cfg.who}];vivo();pinta();};
+  N.solo=()=>{antes=null;yo='h';N.role='host';N.code='';conns.clear();gente=[{id:'h',who:cfg.who}];vivo();pinta();};
   N.salir=()=>salir();N.elige=i=>{if(N.role==='guest')manda(jefe.c,{t:'who',who:i});else if(!gente.some(g=>g.who===i)){gente[0].who=i;save();sala();}};
   N.sala=()=>{if(N.role==='host')atodos({t:'hub'});};
 
@@ -104,7 +106,7 @@ const NET=(()=>{
     aplica(base,m.d||{});const v=w,D=G.DT;const z=unpack(base);z.fx=[];for(const k in sello)z[k]=sello[k];if('rng'in base){const g=Sims.rng(0);g.s=base.rng;z.rng=g;}
     if(Array.isArray(m.q))ajenos=m.q.map(e=>({x:e[0],y:e[1],a:!!(e[2]&1),b:!!(e[2]&2),aP:false,bP:false,pose:-1,ax:e[4],ay:e[5],as:0}));
     hist=hist.filter(e=>e.s>m.k);if(state==='run'&&!z.over)for(const e of hist){if(z.over)break;const o=z.over;G.step(z,ajenos.map((a,i)=>mine(i)?e.q:a),D);if(!o&&z.over){z.over=false;break;}}z.fx=[];
-    z.r.forEach((o,i)=>{const p=v.r[i],e=err[i]||(err[i]={});for(const k of['x','z','d'])if(typeof o[k]==='number'){const x=p[k]-o[k]+(e[k]||0);e[k]=Math.abs(x)<3&&!o.out?x:0;}});
+    z.r.forEach((o,i)=>{const p=v.r[i],e=err[i]||(err[i]={});for(const k of cur==='parapente'?['x','y','d']:['x','z','d'])if(typeof o[k]==='number'){const x=p[k]-o[k]+(e[k]||0);e[k]=Math.abs(x)<3&&!o.out?x:0;}});
     w=VM.w=z;const t=performance.now();for(const f of m.f||[]){if(mine(f.i)&&t-(pred[grupo(f.k)]||-1e9)<450)continue;suena(f);}
     if(z.over&&(state==='run'||state==='count')){state='over';overT=w.r[cfg.who].out?1.1:.8;}
   }

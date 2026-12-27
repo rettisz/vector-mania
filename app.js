@@ -75,6 +75,10 @@ const fmt=(p,v)=>p[5]!==undefined?v+p[5]:p[0]==='stam'||p[0]==='time'?v+(p[0]===
 function cfgList(){const L=[['bots','Habilidad de los bots',0,1,.05],...G.PAR];$('sl').innerHTML=L.map(p=>`<label class="s" for="r_${p[0]}"><span>${p[1]}</span><output id="o_${p[0]}"></output><input type="range" id="r_${p[0]}" min="${p[2]}" max="${p[3]}" step="${p[4]}"></label>`).join('');
   for(const p of L){const o=p[0]==='bots'?cfg:cfg.P[cur],e=$('r_'+p[0]);e.value=o[p[0]];$('o_'+p[0]).textContent=fmt(p,o[p[0]]);e.oninput=()=>{const old=o[p[0]];o[p[0]]=+e.value;$('o_'+p[0]).textContent=fmt(p,o[p[0]]);if(p[0]==='stam')for(const r of w.r)r.st*=o.stam/old;save();};}
   $('kSame').checked=cfg.same;$('kLeft').checked=cfg.left;$('kMute').checked=cfg.mute;$('cT').textContent='Ajustes: '+V.name;return L;}
+/* volumen general: el mismo en Configuración, Pausa y Ajustes; en teclado también con + y - */
+function volumen(v,avisa){cfg.vol=Math.round(clamp(v,0,1)*20)/20;if(ac&&ac.sal)ac.sal.gain.setTargetAtTime(cfg.vol**2,ac.currentTime,.03);const t=Math.round(cfg.vol*100)+'%';document.querySelectorAll('.vol').forEach(e=>e.value=cfg.vol);document.querySelectorAll('.volO').forEach(e=>e.textContent=t);if(avisa){save();SFX.play('clic',.8);if(avisa===2)aviso('Volumen '+t);}}
+document.querySelectorAll('.vol').forEach(e=>{e.oninput=()=>{volumen(+e.value);save();};e.onchange=()=>volumen(+e.value,1);});volumen(cfg.vol);
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.target.id==='cod')return;if(e.key==='+'||e.key==='-')volumen(cfg.vol+(e.key==='+'?.1:-.1),2);});
 $('kSame').onchange=e=>{cfg.same=e.target.checked;save();};$('kLeft').onchange=e=>{cfg.left=e.target.checked;save();showDev();};$('kMute').onchange=e=>{cfg.mute=e.target.checked;save();audio();};
 function openCfg(){from=state;state='cfg';cfgList();scr('sCfg');}
 function closeCfg(){state=from;scr({pre:'sPre',end:'sEnd',pause:'sPause'}[from]);}
@@ -88,7 +92,13 @@ $('cKey').onclick=()=>eligeCtl('key');$('cPad').onclick=()=>eligeCtl('pad');$('c
 $('asientos').innerHTML=CAST.map(([x],i)=>`<button class="fan" id="as${i}" aria-label="${x}"></button>`).join('');CAST.forEach((_,i)=>$('as'+i).onclick=()=>NET.elige(i));
 $('games2').innerHTML=VM.order.map(k=>`<button id="h_${k}">${VM.games[k].name}</button>`).join('');VM.order.forEach(k=>$('h_'+k).onclick=()=>NET.jugar(k));
 function verSala(){const h=NET.role==='host',L=NET.gente;$('salaC').textContent=NET.code;CAST.forEach((_,i)=>{const g=L.find(g=>g.who===i),b=$('as'+i),yo=g&&g.id===NET.yo;b.disabled=!!g&&!yo;});
-  $('bJug').hidden=$('bTab').hidden=$('bEli').hidden=!h;$('bLink').hidden=!NET.code;$('salaE').textContent=h?'':'Espera a que empiece la copa';if(state==='menu'&&NET.on&&$('sSala').hidden)scr('sSala');}
+  $('bJug').hidden=$('bTab').hidden=$('bEli').hidden=!h;$('bLink').hidden=!NET.code;lista();$('salaE').textContent=h?'':'Espera a que empiece la copa';if(state==='menu'&&NET.on&&$('sSala').hidden)scr('sSala');}
+/* menú desplegable con los que están en la sala. Se abre solo unos segundos cuando llega alguien */
+let genT=0;function lista(){const L=NET.gente;$('bGen').textContent='Jugadores '+L.length+' de 5';$('genL').innerHTML=CAST.map(([x,c],i)=>[L.find(g=>g.who===i),x,c]).sort((a,b)=>(a[0]?L.indexOf(a[0]):9)-(b[0]?L.indexOf(b[0]):9)).map(([g,x,c])=>`<div class="tb${g?'':' bot'}" style="--c:${g?c:'#8c8478'}"><span>${x}</span><b>${!g?'Bot':g.id===NET.yo?'Tú':g.id==='h'?'Anfitrión':'Conectado'}</b></div>`).join('');}
+function abreGen(on,seg=0){clearTimeout(genT);$('genL').hidden=!on;$('bGen').setAttribute('aria-expanded',on);if(on&&seg)genT=setTimeout(()=>abreGen(false),seg*1000);}
+$('bGen').onclick=()=>{SFX.play('clic',.7);abreGen($('genL').hidden);};
+function llegaGente(i){const n=CAST[i][0];aviso(n==='Rabo'?'¡Rabo entró! Jura que llegó primero.':'¡'+n+' entró a la fiesta!');SFX.play('timbre',1);SFX.play('aplauso',.5,1,0,.35);rumble(180,.6);PT.llega(i);if($('genL').hidden||genT)abreGen(true,5);if(document.hidden)document.title='¡'+n+' entró! · Vector Mania';}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title='Vector Mania';});
 const ocupado=(b,t)=>{b.dataset.t=b.dataset.t||b.textContent;b.disabled=!!t;b.textContent=t||b.dataset.t;};
 let ocup=false;
 $('bIni').onclick=()=>PT.adios(()=>conCtl(()=>{if(ocup)return;ocup=true;state='menu';scr('sTit');$('titE').textContent='Creando la fiesta…';NET.iniciar().then(()=>{$('titE').textContent='';hub();},()=>{$('titE').textContent='';NET.solo();hub();aviso('Sin conexión: jugarás contra bots.');}).finally(()=>ocup=false);}));

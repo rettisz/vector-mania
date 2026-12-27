@@ -44,8 +44,8 @@ const H3=(()=>{
   const llena=(g,k,c)=>{const w=Math.max(.001,g.w*k);g.lleno.visible=k>.004;g.lleno.scale.x=w;g.lleno.position.x=-g.w/2+w/2;g.lleno.material=mtl(c);};
 
   /* qué se copia y cómo */
-  const SEL=[['.box','panel',-60],['#res li,.tb','tira',-45],['#sec','cartel',-50],['.scr button,#fell button,#bPause,#salaB button,#bIni,#bUni,#bJug,#bEli,#bTab,#ops button,#bFoto','boton',-35],['#dial','globo',-55],['.mk','texto',0],['#nomS,#tabT','titulo',0],['[data-k]','guia',10],['#asientos button','nombre',0],['.scr h1,.scr h2','titulo',0],
-    ['.scr p,.scr dt,.scr dd,#fT,.nota,#aviso,label.c>span,label.s>span,label.s>output,#info,#warn,#vox,#secT,.tb span,.tb b,.tb em,#msg,.tag span,.pop,#res li>*,#sayA,#sayB','texto',0],
+  const SEL=[['.box','panel',-60],['#res li,.tb','tira',-45],['#sec','cartel',-50],['.scr button,#fell button,#bPause,#salaB button,#bIni,#bUni,#bJug,#bEli,#bTab,#bGen,#ops button,#bFoto','boton',-35],['#dial','globo',-55],['.mk','texto',0],['#nomS,#tabT','titulo',0],['[data-k]','guia',10],['#asientos button','nombre',0],['.scr h1,.scr h2','titulo',0],
+    ['.scr p,.scr dt,.scr dd,#fT,.nota,#aviso,label.c>span,label.s>span,label.s>output,#info,#warn,#vox,#ayuda b,#secT,.tb span,.tb b,.tb em,#msg,.tag span,.pop,#res li>*,#sayA,#sayB','texto',0],
     ['input[type=checkbox]','check',-20],['input[type=range]','rango',-20],['#prog,#bar,.tag i','tubo',-30],['#dia button','opcion',-30],['.pad','pad',-30],['#say','cartel',-50],['#sig','senal',-20]];
   const claseDe=e=>e.style.getPropertyValue('--c')?e.style.getPropertyValue('--c').trim():e.classList.contains('go')||e.closest('#games,#games2')?'#c8261c':e.closest('#who')?'#d9c79a':'#117c78';
   /* las fichas nuevas se arman con un objeto del propio juego sobre un disco */
@@ -74,7 +74,7 @@ const H3=(()=>{
       const q=g.q=new THREE.Group();g.add(q);const c=mesh(q,new THREE.BoxGeometry(w0,h0,z),mtl('#8a5a34'),0,0,-z/2);const lom=mesh(q,new THREE.BoxGeometry(w0*.985,h0*.97,z*.5),mtl('#c9a05e'),0,0,-z*.5);lom.scale.set(1.012,1.03,1);
       const m=pieza(q,'fiesta','Globo_Vector',0,0,2);m.scale.set(w0/6,h0/1.8,90);for(const x of[-1,1])for(const y of[-1,1])tornillo(q,x*(w0/2-13*U),y*(h0/2-12*U));
       g.fl=pieza(q,'fiesta','Globo_Continuar',w0/2-30*U,-h0/2+24*U,60,58*U);},
-    guia(g,e,r){g.gu=guiar(g,e.dataset.k,r);if(e.id==='tutK')g.vivo=e.dataset.k;},
+    guia(g,e,r){g.gu=guiar(g,e.dataset.k,r);if(e.id==='tutK')g.vivo=e.dataset.k;if(e.closest('#ayuda'))g.mio=e.dataset.k;},
     check(g,e,r){const s=Math.min(r.width,r.height);g.add(tabla(s,s,'#fff3d6','#3a2015',3*U));if(e.checked){const m=pieza(g,'formas','Caramelo_Equis',0,0,16,s*.95);}},
     rango(g,e,r){const t=g.t=tubo(r.width,9*U,'#f3b200');g.add(t);g.b=cyl(g,'#c8261c',0,0,20,9*U,10,8);g.b.rotation.x=Math.PI/2.4;g.r=r;},
     tubo(g,e,r){const f=e.id==='bar'?1:e.id==='prog'?.95:.9;g.t=tubo(r.width-4*U,Math.max(7*U,r.height*f),'#f3b200');g.add(g.t);},
@@ -99,6 +99,7 @@ const H3=(()=>{
     if(/^p\d/.test(k)){const i=+k[1];pone((d==='key'?TK.key:TK.pad)[i],0,0);}
     else if(k==='a'||k==='b'){const A=k==='a';if(d==='key'){const n=cur==='pajaros'?'':A?'Espacio':'Shift';if(!n){const q=A?'Izq':'Der',m=CTL.mouse(q);m.scale.setScalar(s*.72);g.add(m);L.push({tapa:m.getObjectByName(q),mouse:1});}else{s=Math.min(s,ww/(A?4.3:2.2));pone(n,0,0);}}
       else if(d==='pad')pone(cur==='pajaros'?(A?'R2':'L2'):A?'Equis':'Cuadrado',0,0);else{const x=dedo(cur==='ceviche'?(A?'#d3261b':'#2456c8'):A?'#c8261c':'#117c78');L.push(x);g.dedo=x;}}
+    else if(k==='ay'){const i=new THREE.Group();i.rotation.x=-.3;g.add(i);if(d==='key'){i.add(tabla(hh*1.05,hh,'#fbeecb','#3a2015',3*U));texto(i,'P',{px:hh*.66,c:'#1d120e'}).position.z=30;}else i.add(tabla(hh*2.1,hh*.95,'#e4e7ec','#20242b',3*U));}
     else if(k==='move'){if(d==='key')cru(TK.key);else g.pal=palo();}
     else if(k==='x'){if(d==='key'){pone('A',-s*.6,0);pone('D',s*.6,0);}else g.pal=palo();g.soloX=1;}
     else if(k==='aim'){if(d==='key'){const m=g.mou=CTL.mouse();m.scale.setScalar(s*.72);g.add(m);}else if(d==='pad')g.pal=palo();else{pieza(g,'botones','Celular',0,0,0,s*.45);const q=pieza(g,'botones','Dedo',0,0,60,s*.6);q.rotation.set(.5,-.35,.35);g.mou=q;}}
@@ -108,7 +109,9 @@ const H3=(()=>{
   function copia(g,q,T){const k=g.vivo,pul=t=>q.t-t<.11;let P=[];if(k==='a')P=[q.a||pul(q.ta)];else if(k==='b')P=[q.b||pul(q.tb)];else if(k==='move')P=[q.y>.3,q.x<-.3,q.y<-.3,q.x>.3];else if(k==='x')P=[q.x<-.3,q.x>.3];else if(k==='pose')P=[0,1,2,3].map(i=>q.pose===i&&q.t-q.tp<.2);
     g.teclas.forEach((o,i)=>{const on=!!P[i];if(o.mouse){o.tapa.rotation.x=on?.16:0;return;}if(o.m){o.v=(o.v||0)+((on?1:0)-(o.v||0))*.5;o.tapa.position.z=-o.v*.14;o.m.position.y=-o.s*.06+(1-o.v)*o.s*.14;o.m.position.x=o.s*.12+(1-o.v)*o.s*.1;return;}aprieta(o,on);});
     if(g.pal){const x=k==='aim'?Math.cos(T*2.4):q.x||0,y=k==='aim'?Math.sin(T*2.4):q.y||0;g.pal.rotation.set(g.soloX?0:-y*.5,x*.5,0);g.pal.position.set(x*.12,g.soloX?0:y*.12,0);}if(g.mou){g.mou.position.x=clamp((q.ax||0)/7,-1,1)*30*U;g.mou.position.y=clamp(((q.ay||3.5)-3.5)/4,-1,1)*16*U;}}
-  function mueve(g,T){const dq=DEMO.q;if(dq&&g.vivo)return copia(g,dq,T);const v=g.rapido?9:3.2,n=g.teclas.length;g.teclas.forEach((q,i)=>{const on=n===1?Math.sin(T*v)>0:Math.floor(T*1.7)%n===i;if(q.mouse){q.tapa.rotation.x=on?.16:0;return;}if(q.m){q.v=(q.v||0)+((on?1:0)-(q.v||0))*.5;q.tapa.position.z=-q.v*.14;q.m.position.y=-q.s*.06+(1-q.v)*q.s*.14;q.m.position.x=q.s*.12+(1-q.v)*q.s*.1;return;}aprieta(q,on);q.rotation.z=on&&g.rapido?Math.sin(T*30)*.03:0;});
+  /* en la guía de la partida los botones se hunden cuando tú los aprietas */
+  const YO={t:1,ta:-9,tb:-9,tp:-9,pose:-1};
+  function mueve(g,T){if(g.mio){if(g.mio==='ay')return;YO.a=inp.a;YO.b=inp.b;YO.x=inp.x;YO.y=inp.y;YO.ax=inp.ax;YO.ay=inp.ay;g.vivo=g.mio;return copia(g,YO,T);}const dq=DEMO.q;if(dq&&g.vivo)return copia(g,dq,T);const v=g.rapido?9:3.2,n=g.teclas.length;g.teclas.forEach((q,i)=>{const on=n===1?Math.sin(T*v)>0:Math.floor(T*1.7)%n===i;if(q.mouse){q.tapa.rotation.x=on?.16:0;return;}if(q.m){q.v=(q.v||0)+((on?1:0)-(q.v||0))*.5;q.tapa.position.z=-q.v*.14;q.m.position.y=-q.s*.06+(1-q.v)*q.s*.14;q.m.position.x=q.s*.12+(1-q.v)*q.s*.1;return;}aprieta(q,on);q.rotation.z=on&&g.rapido?Math.sin(T*30)*.03:0;});
     if(g.pal){const a=T*2.4;g.pal.rotation.set(g.soloX?0:-Math.sin(a)*.5,Math.cos(a)*.55,0);g.pal.position.set(Math.cos(a)*.12,g.soloX?0:Math.sin(a)*.12,0);}if(g.mou){g.mou.position.x=Math.cos(T*2.2)*22*U;g.mou.position.y=Math.sin(T*4.4)*9*U;}}
   const llave=(k,e,r)=>{if(k==='guia')return e.dataset.k+inp.dev+cur+Math.round(r.width)+'|'+Math.round(r.height)+kk+kt;let s=k==='globo'?'':k==='nombre'?cfg.who:k==='tubo'||k==='senal'?'':e.textContent;if(k==='texto'||k==='boton')s+=e.className+(e.getAttribute('aria-pressed')||'')+(e.closest('li')?.className||'')+(k==='texto'?e.style.color:'');if(k==='check')s=e.checked;if(k==='panel')s='';if(k==='tira')s=e.className+e.style.cssText;if(k==='pad')s+=cur;if(k==='opcion')s=inp.dev+cur+(V.opKey?V.opKey(+e.dataset.p):'')+(V.icono?e.className:'');
     const w=k==='senal'?0:(k==='texto'&&e.closest('.tag,.pop,#info'))?0:Math.round(r.width),h=k==='senal'||k==='texto'?0:Math.round(r.height);return s+'|'+w+'|'+h+'|'+kk+kt;};

@@ -2,7 +2,7 @@
 const SFX=(()=>{
   const B={},A={};let bus,amb,now='',src,ga,next=3,mot,mg,mf,pide=null,racha={};
   const V={};/* cuántas variantes tiene cada nombre: salto0, salto1… */
-  function carga(){if(pide||!ac)return;bus=ac.createGain();bus.gain.value=.9;const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;bus.connect(c).connect(ac.destination);amb=ac.createGain();amb.connect(ac.destination);
+  function carga(){if(pide||!ac)return;bus=ac.createGain();bus.gain.value=.9;const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;bus.connect(c).connect(ac.sal);amb=ac.createGain();amb.connect(ac.sal);
     pide=trae('assets/fx.json').then(r=>{if(!r.ok)throw 0;return r.json();}).then(J=>{for(const k in J){const s=atob(J[k]),b=ac.createBuffer(1,s.length,22050),d=b.getChannelData(0);for(let i=0;i<s.length;i++){const x=s.charCodeAt(i)/127.5-1;d[i]=Math.sign(x)*(Math.pow(256,Math.abs(x))-1)/255;}B[k]=b;const m=k.match(/^(.*?)(\d)$/);if(m&&m[1]!=='mal'&&m[1]!=='bien')V[m[1]]=Math.max(V[m[1]]||0,+m[2]+1);}SFX.listo=true;}).catch(()=>{pide=null;});}
   /* v volumen, p tono, a lado (-1 a 1), t espera, d destino */
   function play(n,v=1,p=1,a=0,t=0,d){if(!SFX.listo||cfg.mute||self.noDraw||ac.state!=='running')return;const b=B[V[n]?n+(Math.random()*V[n]|0):n];if(!b)return;
@@ -35,7 +35,7 @@ const SFX=(()=>{
       if(run&&(next-=dt)<=0){next=q[3]+Math.random()*(q[4]-q[3]);const s=q[2][Math.random()*q[2].length|0];play(s[0],s[1],s[2]+Math.random()*(s[3]-s[2]),Math.random()*1.8-.9,0,amb);}
       if(cur==='pajaros'&&state==='run'){const l=w.r[cfg.who].rl>0;if(l&&!racha.rl)play('recarga',.9);racha.rl=l;}
       /* motor: combi y motos con la misma muestra, a otro tono */
-      const e=run&&V_eng();if(e&&!mot){mot=ac.createBufferSource();mot.buffer=B.motor;mot.loop=true;mg=ac.createGain();mg.gain.value=0;mf=ac.createBiquadFilter();mf.type='lowpass';mot.connect(mf).connect(mg).connect(ac.destination);mot.start();}
+      const e=run&&V_eng();if(e&&!mot){mot=ac.createBufferSource();mot.buffer=B.motor;mot.loop=true;mg=ac.createGain();mg.gain.value=0;mf=ac.createBiquadFilter();mf.type='lowpass';mot.connect(mf).connect(mg).connect(ac.sal);mot.start();}
       if(mot){const o=w.r[cfg.who],mo=cur==='rappi';mg.gain.setTargetAtTime(e&&!cfg.mute?(mo?(o.tb?.5:.34):cur==='puerta'?.3:.42):0,ac.currentTime,.12);if(e){mot.playbackRate.setTargetAtTime(mo?1.1+o.v*.055:cur==='combi'?.72+.2*w.P.speed+Math.abs(w.f)*.16:.75,ac.currentTime,.12);mf.frequency.setTargetAtTime(mo?2600:900,ac.currentTime,.1);}}
     }};
   function V_eng(){return VM.games[cur].engine;}

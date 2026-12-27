@@ -112,6 +112,11 @@ body[data-g=pedidos] #dia button{min-height:calc(74*var(--u))}@media(orientation
 @media(orientation:portrait){#games,#games2{grid-template-columns:repeat(2,minmax(0,1fr))!important}#games button,#games2 button{min-height:calc(46*var(--u))!important}}
 @media(max-height:480px){#games,#games2{grid-template-columns:repeat(6,minmax(0,1fr))!important}#games button,#games2 button{font-size:calc(12*var(--u))!important;min-height:calc(46*var(--u))!important}}
 #vox{position:absolute;left:4vw;right:4vw;top:calc(72*var(--u));text-align:center;font:400 calc(18*var(--u))/1.1 "Lilita One",Impact,sans-serif;color:#ffe9a8;-webkit-text-stroke:calc(4*var(--u)) var(--tinta);paint-order:stroke fill}
+#gen{position:absolute;right:max(calc(14*var(--u)),env(safe-area-inset-right));top:calc(max(14*var(--u),env(safe-area-inset-top)) + 62*var(--u));display:grid;justify-items:end;gap:calc(6*var(--u));pointer-events:none!important}#bGen{pointer-events:auto!important;min-height:calc(48*var(--u));min-width:calc(212*var(--u));font-size:calc(19*var(--u));padding:calc(6*var(--u)) calc(14*var(--u))}#genL{display:grid;gap:calc(5*var(--u))}#genL[hidden]{display:none}#genL .tb{width:calc(236*var(--u));min-height:calc(38*var(--u));grid-template-columns:1fr auto;padding:calc(3*var(--u)) calc(12*var(--u)) calc(3*var(--u)) calc(36*var(--u));font-size:calc(19*var(--u))}#genL .tb b{font-size:calc(16*var(--u))}#genL .bot,#genL .bot b{color:#4f473c}
+body.espejo #gen{opacity:0!important}
+@media(orientation:portrait){#gen{top:max(calc(12*var(--u)),env(safe-area-inset-top))}body:has(#aviso:not([hidden])) #gen{top:calc(max(16*var(--u),env(safe-area-inset-top)) + 84*var(--u))}}
+#ayuda{position:absolute;left:max(calc(16*var(--u)),env(safe-area-inset-left));bottom:max(calc(14*var(--u)),env(safe-area-inset-bottom));display:grid;gap:calc(8*var(--u))}#ayuda[hidden],body[data-st=pre] #ayuda{display:none}#ayuda div{display:grid;grid-template-columns:calc(112*var(--u)) auto;align-items:center;justify-content:start;gap:calc(12*var(--u))}#ayuda i{display:block;height:calc(42*var(--u))}#ayuda .k_move i,#ayuda .k_aim i{height:calc(72*var(--u))}#ayuda .k_ay i{height:calc(32*var(--u))}#ayuda b{font:400 calc(20*var(--u))/1.1 "Lilita One",Impact,sans-serif;color:#fff6e0;-webkit-text-stroke:calc(4*var(--u)) var(--tinta);paint-order:stroke fill}#ayuda .k_ay b{font-size:calc(14*var(--u))}
+@media(orientation:portrait){#ayuda{bottom:calc(96*var(--u))}}
 #modos{justify-content:center}#modos .go{min-height:calc(84*var(--u));width:calc(230*var(--u))}
 #tabP{position:absolute;left:max(calc(12*var(--u)),env(safe-area-inset-left));top:max(calc(12*var(--u)),env(safe-area-inset-top));display:grid;gap:calc(5*var(--u));pointer-events:none!important}.tb{width:calc(206*var(--u));min-height:calc(34*var(--u));display:grid;grid-template-columns:1fr auto;align-items:center;padding:calc(3*var(--u)) calc(10*var(--u)) calc(3*var(--u)) calc(36*var(--u));font:400 calc(18*var(--u))/1.1 "Lilita One",Impact,sans-serif;color:#2a1a12}.tb em{grid-column:1/-1;font-style:normal;font-size:calc(14*var(--u));color:#a3261b}.tb b{font-weight:400;color:#7a1d12}
 #tabT{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:calc(62*var(--u));height:calc(66*var(--u));pointer-events:none!important}#tabT:empty{display:none}
@@ -135,6 +140,7 @@ body[data-hab] #ops{bottom:calc(146*var(--u))}#opK{position:absolute;left:50%;tr
   <div id="chips"></div>
   <canvas id="sig" width="64" height="64" aria-hidden="true"></canvas>
   <div id="warn"></div><div id="vox" hidden></div><div id="gui" hidden></div>
+  <div id="ayuda" hidden></div>
   <div id="say" role="status" hidden><span id="sayA"></span><b id="sayB"></b><div id="sayK"></div></div>
   <div id="tags"></div>
   <div id="yo"><div id="msg"></div><div id="bar"><i></i></div></div>
@@ -184,6 +190,7 @@ label.c{display:flex;gap:calc(10*var(--u));align-items:center;min-height:calc(36
 <section class="scr" id="sMenu" hidden><div class="box">
   <h2>Configuración</h2>
   <div class="row"><button id="bCtl">Control: <span id="ctlN"></span></button><button id="bFull">Pantalla completa</button></div>
+  <label class="s"><span>Volumen</span><output class="volO"></output><input type="range" class="vol" min="0" max="1" step=".05" aria-label="Volumen"></label>
   <label class="c"><input type="checkbox" id="kLeft2"><span>Controles táctiles para zurdos</span></label>
   <label class="c"><input type="checkbox" id="kMute2"><span>Sin sonido</span></label>
   <div class="row"><button id="bPrac">Practicar contra bots</button><button class="go" id="bMenX">Listo</button></div>
@@ -216,6 +223,7 @@ label.c{display:flex;gap:calc(10*var(--u));align-items:center;min-height:calc(36
   <button class="fan go" id="bJug" aria-label="Copa Vector"></button><button class="fan" id="bSalir" aria-label="Salir de la fiesta"></button>
   <p class="nota" id="salaE" role="status"></p>
   <div id="salaB"><button id="bLink">Copiar link</button></div>
+  <div id="gen"><button id="bGen" aria-expanded="false" aria-controls="genL">Jugadores</button><div id="genL" hidden></div></div>
   <button class="fan" id="bTab" aria-label="Tablero Vector"></button><button class="fan" id="bEli" aria-label="Modo libre"></button>
 </section>
 <section class="scr" id="sTab" hidden><div class="box" style="text-align:center"><h2>Tablero Vector</h2><div class="row" id="modos"><button class="go" id="bCar">Carrera a la meta</button><button class="go" id="bPun">Puntaje por turnos</button></div><p id="tabX">Carrera: gana el primero en llegar. Puntaje: gana quien junta más plata en 4 rondas.</p><div class="row" style="justify-content:center"><button id="bTabX">Volver</button></div></div></section>
@@ -233,10 +241,12 @@ label.c{display:flex;gap:calc(10*var(--u));align-items:center;min-height:calc(36
 </div></section>
 <section class="scr" id="sPause" hidden><div class="box">
   <h2>Pausa</h2>
+  <label class="s"><span>Volumen</span><output class="volO"></output><input type="range" class="vol" min="0" max="1" step=".05" aria-label="Volumen"></label>
   <div class="row"><button class="go" id="bRes">Seguir</button><button id="bRe">Reiniciar</button><button id="bCfg3">Ajustes</button><button id="bHub3">Menú</button></div>
 </div></section>
 <section class="scr" id="sCfg" hidden><div class="box">
   <h2 id="cT">Ajustes</h2><div id="sl"></div>
+  <label class="s"><span>Volumen</span><output class="volO"></output><input type="range" class="vol" min="0" max="1" step=".05" aria-label="Volumen"></label>
   <label class="c"><input type="checkbox" id="kSame"><span>Repetir siempre la misma partida</span></label>
   <label class="c"><input type="checkbox" id="kLeft"><span>Controles táctiles para zurdos</span></label>
   <label class="c"><input type="checkbox" id="kMute"><span>Sin sonido</span></label>

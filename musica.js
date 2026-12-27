@@ -24,7 +24,7 @@ const MUS=(()=>{
     pre(k){if(ac)get(G[k][0]);},
     /* una vez por cuadro */
     step(dt){
-      if(!ac||self.noDraw)return;if(!lp){lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=11000;MUS.vol=ac.createGain();lp.connect(MUS.vol).connect(ac.destination);}
+      if(!ac||self.noDraw)return;if(!lp){lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=11000;MUS.vol=ac.createGain();lp.connect(MUS.vol).connect(ac.sal);}
       if(state==='tocame')return;
       const o=w.r[cfg.who],game=state==='count'||state==='run'||state==='over'||state==='pause'||(state==='cfg'&&from==='pause'),me=G[cur];
       const n=game?me[0]:state==='end'?(o.gane?'campeon':'jugada'):state==='cfg'&&from==='end'?now:'menu';play(state==='copa'?COPA.musica()[0]:state==='pre'&&NET.on?me[0]:n);
