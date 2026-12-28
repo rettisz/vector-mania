@@ -22,11 +22,18 @@ function pideCtl(f){trasCtl=f;state='ctl';$('cKey').hidden=TACTIL;$('cTouch').hi
 function eligeCtl(d){let hay=false;try{hay=[...navigator.getGamepads()].some(Boolean);}catch{}if(d==='pad'&&!hay){$('ctlP').textContent='Conecta el mando y aprieta cualquier botón.';return;}setDev(d);verCtl();const f=trasCtl;trasCtl=null;f&&f();}
 const verCtl=()=>{$('ctlN').textContent=CTLN[inp.dev];};
 function start(){if(NET.on){if(NET.role==='host')NET.jugar(cur);return;}conCtl(()=>comienza(cfg.same?777:Math.random()*1e9|0));}
-function comienza(seed,P){audio();document.activeElement&&document.activeElement.blur();fresh(seed,P);if(NET.on){NET.mundo();NET.cero();}state='count';count=1.6;clearInput();$('fell').hidden=true;scr('');size();document.body.style.setProperty('--yo',CAST[cfg.who][1]);tone(500,500,.1);}
-function hub(){if(COPA.on)COPA.para();if(NET.role==='host'&&state!=='menu')NET.sala();state='menu';$('fell').hidden=true;load(cur||'combi');scr(NET.on?'sSala':'sTit');noTags();}
+function comienza(seed,P){audio();document.activeElement&&document.activeElement.blur();fresh(seed,P);if(NET.on){NET.mundo();NET.cero();}state='count';count=self.PRISA?1.6:2.6;clearInput();$('fell').hidden=true;scr('');size();document.body.style.setProperty('--yo',CAST[cfg.who][1]);tone(500,500,.1);}
+/* arriba: la meta del juego al arrancar, y el aviso de práctica */
+const PRAC=12;$('bPrac').onclick=()=>NET.deVerdad();addEventListener('keydown',e=>{if(e.code==='Enter'&&VM.prac&&!$('bPrac').hidden)NET.deVerdad();});
+function guiaJuego(){{const t=state==='copa'&&COPA.tono();if(!t||!/^t_/.test(t.tipo))for(const i of['tabB','cas','guiaT'])if(!$(i).hidden){$(i).hidden=true;$('tabP').style.display='';}}const j=['count','run','over'].includes(state),p=j&&VM.prac;$('meta').hidden=!(state==='count'||state==='run'&&w.time<2.2&&!DEMO.on);txt('meta',META[cur]||'');$('prac').hidden=!p;if(p){txt('pracT','Práctica: no cuenta. '+Math.max(0,Math.ceil(PRAC-w.time)));$('bPrac').hidden=NET.role!=='host';}
+  /* flecha de tu color sobre ti */
+  const P=root[cur].P,q=P&&P[cfg.who],v=q&&q.g.visible&&q.g.scale.x>.1&&(state==='count'||state==='run'&&w.time<3.2);FLE.visible=!!v;if(v){if(FLE.parent!==scene)scene.add(FLE);q.g.getWorldPosition(T1);FLE.position.set(T1.x,T1.y+(2.75+Math.abs(Math.sin(VM.T*6))*.25)*q.g.scale.y,T1.z);FLE.rotation.y=VM.T*3;FLE.children.forEach((m,i)=>m.material.color.set(i?'#1d120e':CAST[cfg.who][1]));}}
+const FLE=(()=>{const g=new THREE.Group(),a=mesh(g,new THREE.ConeGeometry(.24,.42,4),flat('#fff',{fog:false})),b=mesh(g,new THREE.ConeGeometry(.31,.54,4),flat('#1d120e',{fog:false}));a.rotation.x=b.rotation.x=Math.PI;b.material.side=THREE.BackSide;b.position.y=.01;return g;})();
+function hub(){VM.prac=false;if(COPA.on)COPA.para();if(NET.role==='host'&&state!=='menu')NET.sala();state='menu';$('fell').hidden=true;load(cur||'combi');scr(NET.on?'sSala':'sTit');noTags();}
 function pause(){if(playing()&&!NET.on){prev=state;state='pause';scr('sPause');}}
 function togglePause(){if(NET.on){if(playing()||['over','copa','pre'].includes(state)){const v=$('sPause').hidden;$('sPause').hidden=!v;$('bRe').hidden=$('bCfg3').hidden=true;$('bHub3').textContent='Salir de la fiesta';}return;}$('bRe').hidden=$('bCfg3').hidden=false;$('bHub3').textContent='Menú';if(state==='pause'){state=prev;clearInput();lastT=0;scr('');}else if(state==='cfg')closeCfg();else pause();}
 function finish(){
+  if(VM.prac){NET.deVerdad();return;}
   /* en la copa no hay tabla suelta: sigue Vector */
   if(COPA.on){const l=G.rank(w);state='copa';$('fell').hidden=true;gl.style.filter='';danger(0);warn('');$('say').hidden=true;$('flash').style.opacity=0;COPA.cierra();scr('sCopa');SFX.play(mine(l[0].i)?'gana':'pierde',.7);COPA.termina(l);return;}
   state='end';endAt=performance.now();$('fell').hidden=true;gl.style.filter='';danger(0);warn('');$('say').hidden=true;$('flash').style.opacity=0;const l=G.rank(w),me=l.findIndex(e=>mine(e.i)),W=w.r[cfg.who];W.gane=me===0;
@@ -46,14 +53,14 @@ function tick(dt){
   while(acc>=D&&state==='run'){acc-=D;take();const ins=w.r.map((o,i)=>o.aus?Sims.NIL:mine(i)&&!ghost?inp:(NET.on&&NET.entrada(i))||bots[i](w));G.step(w,ins,D);if(NET.on)NET.pasos(ins,D);
     for(const f of w.fx){conSfx(f.k,()=>V.fx(f,w));SFX.ev(f);if(f.k==='out'&&mine(f.i)&&!w.over){$('fT').textContent=V.fell(w.r[f.i]);$('fell').hidden=false;}}
     if(w.over){state='over';overT=w.r[cfg.who].out?1.1:.8;}}
-  if(NET.on)NET.envia(dt,w.over);
+  if(NET.on)NET.envia(dt,w.over);if(VM.prac&&w.time>PRAC)NET.deVerdad();
 }
 function frame(now){
   const dt=lastT?Math.min((now-lastT)/1000,.1):0;lastT=now;const still=state==='pause'||state==='cfg';tick(dt);const d=still?0:dt;VM.T+=d;VM.jolt*=Math.exp(-d*7);
   const port=MENUS.includes(state)&&PT.listo;PT.pone(port);const cop=state==='copa'&&COPA.listo&&!!COPA.tono();if(!port)COPA.pone(cop);TELON.paso(dt);COPA.paso(dt);
   if(state==='pre'&&DEMO.on){DEMO.corre(dt);V.hud(w,dt);warn('');danger(0);}else if(state==='pre'){w.demo=(w.demo||0)+dt;let n=Math.min(3,Math.round(dt/G.DT));while(n-->0&&!w.over)G.step(w,bots.map(b=>b(w)),G.DT);if(w.over)fresh(Math.random()*1e9|0);}
   document.body.classList.toggle('sinnom',state==='run'&&w.time>4);
-  if(port)PT.draw(dt,VM.T);else if(cop)COPA.draw(dt,VM.T);else{NET.suave(d,1);V.draw(w,d,VM.T);NET.suave(d,-1);sinellos();}drawBits(d);if(VM.jolt>.02&&cur!=='combi'&&!calm)gl.style.transform=`translate(${Math.sin(VM.T*70)*VM.jolt*6}px,${Math.cos(VM.T*60)*VM.jolt*5}px)`;else if(gl.style.transform)gl.style.transform='';
+  if(port)PT.draw(dt,VM.T);else if(cop)COPA.draw(dt,VM.T);else{NET.suave(d,1);V.draw(w,d,VM.T);NET.suave(d,-1);sinellos();}guiaJuego();if(port||cop)FLE.visible=false;drawBits(d);if(VM.jolt>.02&&cur!=='combi'&&!calm)gl.style.transform=`translate(${Math.sin(VM.T*70)*VM.jolt*6}px,${Math.cos(VM.T*60)*VM.jolt*5}px)`;else if(gl.style.transform)gl.style.transform='';
   if(![...MENUS,'pre','end','copa'].includes(state)){const h=V.hud(w,d);$('prog').firstChild.style.transform=`scaleX(${clamp(h.k,0,1)})`;if(h.info)txt('info',h.info);if(state==='count')warn(count>.7?'¿Listos?':'¡Ya!');}else if(!port)noTags();
   MUS.step(dt);if(!self.noDraw){poseAll(VM.T||0);if(H3.on)H3.sigue(VM.T||0,dt);post.render();}
   SFX.step(dt);

@@ -44,8 +44,8 @@ const H3=(()=>{
   const llena=(g,k,c)=>{const w=Math.max(.001,g.w*k);g.lleno.visible=k>.004;g.lleno.scale.x=w;g.lleno.position.x=-g.w/2+w/2;g.lleno.material=mtl(c);};
 
   /* qué se copia y cómo */
-  const SEL=[['.box','panel',-60],['#res li,.tb','tira',-45],['#sec','cartel',-50],['.scr button,#fell button,#bPause,#salaB button,#bIni,#bUni,#bJug,#bEli,#bTab,#bGen,#genL button,#ops button,#bFoto','boton',-35],['#dial','globo',-55],['.mk','texto',0],['#nomS,#tabT','titulo',0],['[data-k]','guia',10],['#asientos button','nombre',0],['.scr h1,.scr h2','titulo',0],
-    ['.scr p,.scr dt,.scr dd,#fT,.nota,#aviso,label.c>span,label.s>span,label.s>output,#info,#warn,#vox,#ayuda b,#secT,.tb span,.tb b,.tb em,#msg,.tag span,.pop,#res li>*,#sayA,#sayB','texto',0],
+  const SEL=[['.box','panel',-60],['#res li,.tb','tira',-45],['#sec,#cas','cartel',-50],['.scr button,#fell button,#bPause,#salaB button,#bIni,#bUni,#bJug,#bEli,#bTab,#bGen,#genL button,#bPrac,#tabB button,#guiaT button,#ops button,#bFoto','boton',-35],['#dial','globo',-55],['.mk','texto',0],['#nomS,#tabT','titulo',0],['[data-k]','guia',10],['#asientos button','nombre',0],['.scr h1,.scr h2','titulo',0],
+    ['.scr p,.scr dt,.scr dd,#fT,.nota,#aviso,label.c>span,label.s>span,label.s>output,#info,#warn,#meta,#pracT,#casT,#casD,#vox,#ayuda b,#secT,.tb span,.tb b,.tb em,#msg,.tag span,.pop,#res li>*,#sayA,#sayB','texto',0],
     ['input[type=checkbox]','check',-20],['input[type=range]','rango',-20],['#prog,#bar,.tag i','tubo',-30],['#dia button','opcion',-30],['.pad','pad',-30],['#say','cartel',-50],['#sig','senal',-20]];
   const claseDe=e=>e.style.getPropertyValue('--c')?e.style.getPropertyValue('--c').trim():e.classList.contains('go')||e.closest('#games,#games2')?'#c8261c':e.closest('#who')?'#d9c79a':'#117c78';
   /* las fichas nuevas se arman con un objeto del propio juego sobre un disco */
@@ -66,7 +66,7 @@ const H3=(()=>{
     titulo(g,e,r){const px=parseFloat(getComputedStyle(e).fontSize),ce=getComputedStyle(e).textAlign==='center',t=e.textContent.trim(),W=r.width;/* parte en líneas si no entra */
       let L=[t];const an=s=>s.length*px*.62;if(an(t)>W*1.15){const w=t.split(' ');L=[];let l='';for(const q of w){if(l&&an(l+' '+q)>W*1.1){L.push(l);l=q;}else l=l?l+' '+q:q;}L.push(l);}
       const h=Math.min(px*.86,r.height/L.length*.8);g.L=L.map((s,i)=>{const o=letrero(s,h,e.dataset.c||'#e0281c',W);o.traverse(m=>{if(m.isMesh)m.renderOrder=1;});const w=o.ancho*o.scale.x;o.position.set(ce?0:-W/2+w/2,r.height/2-(i+.5)*r.height/L.length-o.scale.y/2,10);g.add(o);return o;});},
-    texto(g,e,r){const st=getComputedStyle(e),pa=!!e.closest('.box,.tb'),bo=!pa&&!['aviso','sayA','sayB','secT'].includes(e.id);let c=st.color,t=e.textContent.trim();if(!t)return;if(e.id==='aviso')g.add(tabla(r.width,r.height,'#f7ecc8','#c8261c',4*U));const li=e.closest('#res li');
+    texto(g,e,r){const st=getComputedStyle(e),pa=!!e.closest('.box,.tb'),bo=!pa&&!['aviso','sayA','sayB','secT','casT','casD'].includes(e.id);let c=st.color,t=e.textContent.trim();if(!t)return;if(e.id==='aviso')g.add(tabla(r.width,r.height,'#f7ecc8','#c8261c',4*U));const li=e.closest('#res li');
       const ce=!pa||st.textAlign==='center'||li&&e.tagName==='B',m=g.tx=texto(g,t,{px:parseFloat(st.fontSize)*(e.closest('.tag')?1.05:1),c,b:bo?'#160e0c':null,an:e.closest('.tag,.pop')||e.id==='info'?0:Math.max(r.width+2*U,40),al:ce?'center':'left'});m.position.z=20;g.al=ce?0:1;},
     nombre(g,e,r){const i=+e.id.slice(2);if(i===cfg.who)return;const m=texto(g,CAST[i][0],{px:21*U,c:CAST[i][1],b:'#120b09'});m.position.set(0,-r.height/2-8*U,10);},
     globo(g,e,r){/* cartel grueso de cartón: cara, cantos y soga; se balancea entero */

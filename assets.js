@@ -19,6 +19,8 @@ async function leeGLB(url,lum){
   for(const d of j.nodes){if(d.mesh===undefined)continue;const g=new THREE.Group();for(const p of j.meshes[d.mesh].primitives){const e=new THREE.BufferGeometry();e.setAttribute('position',acc(p.attributes.POSITION));e.setAttribute('normal',acc(p.attributes.NORMAL));e.setAttribute('uv',acc(p.attributes.TEXCOORD_0));e.setIndex(acc(p.indices));g.add(new THREE.Mesh(e,M[p.material]));}out[d.name]=g;}
   return out;
 }
+/* baja una textura a píxeles gordos y pocos tonos, como en PS1 */
+const pixela=(t,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(t.image,0,0,w,h);const d=x.getImageData(0,0,w,h),a=d.data;for(let i=0;i<a.length;i+=4){for(let k=0;k<3;k++)a[i+k]=Math.min(255,Math.round(((a[i+k]-128)*1.15+128)/14)*14);a[i+3]=a[i+3]>110?255:0;}x.putImageData(d,0,0);const q=new THREE.CanvasTexture(c);q.flipY=false;q.magFilter=q.minFilter=THREE.NearestFilter;q.generateMipmaps=false;q.colorSpace=THREE.SRGBColorSpace;q.wrapS=q.wrapT=THREE.RepeatWrapping;return q;};
 const loadTex=async url=>{const r=await trae(url);if(!r.ok)throw new Error(url);return texOf(await r.blob());};
 /* Filtro general: la escena se dibuja chica y se agranda con píxeles nítidos, 15 bits y tramado 4x4 */
 const post=(()=>{let rt,q,c,s;const sd=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});return{
@@ -40,7 +42,7 @@ const borra=(...L)=>L.flat().forEach(o=>o.traverse(m=>{if(m.isMesh&&!m.fijo)m.la
 const pon=(p,g,x=0,y=0,z=0,ry=0,s=1)=>{const c=g.clone();c.traverse(m=>m.fijo=true);c.position.set(x,y,z);c.rotation.y=ry;c.scale.setScalar(s);p.add(c);return c;};
 const kit=n=>loadGLB('assets/'+n+'.json',{edificios:1.12,calle:1.15,vector_barrio:1.1,vector_casero:1.1,vector_deportivo:1.1}[n]||1.12);
 const kits=(...n)=>Promise.all(n.map(kit));
-const TEXS={},texa=n=>TEXS[n]||(TEXS[n]=loadTex('assets/'+n+'.png'));
+const TEXS={},texa=n=>TEXS[n]||(TEXS[n]=loadTex('assets/'+n+'.png').then(t=>/vereda|asfalto|plaza|mar$/.test(n)?pixela(t,64,64):t));
 /* piso repetible: ancho w, fondo d, una loseta cada t metros */
 const piso=(p,tex,x,y,z,w,d,t,c='#e6e2da')=>{const g=new THREE.PlaneGeometry(w,d,Math.ceil(w/6),Math.ceil(d/6)),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/t,u.getY(i)*d/t);const m=mesh(p,g,snap(new THREE.MeshBasicMaterial({map:tex,color:c})),x,y,z);m.rotation.x=-Math.PI/2;m.fijo=true;return m;};
 /* copia con material propio, para teñirla o hacerla brillar sin tocar a las demás */

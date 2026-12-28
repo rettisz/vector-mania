@@ -32,6 +32,6 @@ const MUS=(()=>{
       if(game){r=me[1]*R[cur](w,o);if(o.out&&state==='run'){out+=dt;if(out<.9){r*=Math.max(.12,1-out*1.25);}else{r*=.9;f=1100;}}else out=0;/* al perder, la cinta se frena */
         if(cur==='ceviche'&&o.cry)f=900;if(state==='pause'||state==='cfg'){r=me[1]*.86;f=480;v=.3;}if(state==='over')r*=.8;}
       else{out=0;if(state==='end')r=o.gane?1:.9;if(state==='pre'||state==='cfg'){f=NET.on?2600:900;v=.34;}if(state==='copa'){f=11000;v=.36;}if(state==='end')r=o.gane?1:.9;}
-      rate=clamp(r,.12,1.6);const t=ac.currentTime;if(src)src.playbackRate.setTargetAtTime(rate,t,.07);lp.frequency.setTargetAtTime(f,t,.09);MUS.vol.gain.setTargetAtTime(cfg.mute?0:v,t,.08);
+      rate=clamp(r,.12,1.6);const t=ac.currentTime;if(src)src.playbackRate.setTargetAtTime(rate,t,.07);lp.frequency.setTargetAtTime(f,t,.09);MUS.vol.gain.setTargetAtTime(cfg.mute||game&&V.mudo&&V.mudo(w)?0:v,t,.05);
     }};
 })();

@@ -15,6 +15,7 @@
   const puesto=(w,f,t)=>w.r.map((o,i)=>({i,o,key:f(o)-i*1e-5})).filter(e=>!w.r[e.i].aus).sort((a,b)=>b.key-a.key).map((e,k)=>({i:e.i,key:e.key,score:PTS[k],txt:t(e.o)}));
   const ruido=(r,s)=>clamp(s+(r()-.5)*.3,0,1);
 
+  S.util={corre,gente,va,orden,puesto,ruido,mk,PTS};
   /* ===== 11. Cruza la pista ===== */
   S.pista=(()=>{
     const DEF={cruces:4,traf:1,speed:1},PAR=[['cruces','Veces que hay que cruzar',2,8,1,''],['traf','Velocidad del tráfico',.5,1.6,.05],['speed','Velocidad al correr',.6,1.6,.05]];

@@ -9,7 +9,7 @@ const Sims = (() => {
   const alive=w=>w.r.filter(o=>!o.out);
   /* quién juega: `hay` lo decide la sala. Al que no está se le marca `aus`: no entra, no choca, no puntúa. pr = los que sí están */
   const S={clamp,lerp,rng,NIL,hay:()=>true};
-  const pr=S.pr=w=>w.r.filter(o=>!o.aus),fila=S.fila=(n,f)=>Array.from({length:n},(_,i)=>{const o=f(i);if(n===5&&!S.hay(i)){o.aus=1;o.out=true;if('done'in o)o.done=true;}return o;}),vidas=w=>{const L=pr(w);if(L.length<4)for(const o of L)o.vid=2;};
+  const pr=S.pr=w=>w.r.filter(o=>!o.aus),fila=S.fila=(n,f)=>Array.from({length:n},(_,i)=>{const o=f(i);if(n===5&&!S.hay(i)){o.aus=1;o.out=true;if('done'in o)o.done=true;}return o;}),vidas=S.vidas=w=>{const L=pr(w);if(L.length<4)for(const o of L)o.vid=2;};
 
   /* ===== 1. Barandal de la combi ===== */
   S.combi=(()=>{
