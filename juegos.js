@@ -153,7 +153,7 @@ VM.games.ceviche=(()=>{
     hud(w){const me=w.r[cfg.who];chips(w.r.map(o=>({v:o.plates})));warn(state==='run'?me.cry?'¡Estás llorando!':w.grace?'¡Cambio!':'':'',w.btn?'azul':'rojo');$('pa').classList.toggle('dim',w.btn===1);$('pb').classList.toggle('dim',w.btn===0);guia(state==='run'&&!me.cry?(w.btn?'b!':'a!'):'');
       bar(me.tears,me.cry?'cry out':me.tears>.75?'cry out':me.tears>.5?'cry low':'cry',me.cry?'Espera a que se te pase':me.tears>.72?'¡Descansa la vista!':w.on[me.plates]?'Cebolla brava: pica más':'Lágrimas');danger(me.tears>.75&&!me.cry?(me.tears-.75)*2.4:0);
       return {k:1-w.time/w.P.T,info:Math.ceil(w.P.T-w.time)+' s'};},
-    fx(f,w){const m=mine(f.i);if(f.k==='cut'){st[f.i].hit=1;if(m)tone(240+Math.random()*60,120,.05,.13,'triangle');}if(f.k==='plate'){burst(X(f.i)+.78,1.6,.9,'#f3b200',m?10:4,3);if(m){tone(700,1050,.16,.12);pop('+1 plato',X(f.i),2.4,.4,'#f7dc85');}}if(f.k==='cry'&&m){tone(700,260,.9,.14,'sine');rumble(500,.8);}if(f.k==='wrong'&&m){tone(140,110,.12,.14,'sawtooth');rumble(80,.6);}if(f.k==='swap'){laugh();rumble(200,.6);}}};
+    fx(f,w){const m=mine(f.i);if(f.k==='cut'){st[f.i].hit=1;if(m)tone(240+Math.random()*60,120,.05,.13,'triangle');}if(f.k==='plate'){burst(X(f.i)+.78,1.6,.9,'#f3b200',m?10:4,3);if(m){tone(700,1050,.16,.12);pop('+1',X(f.i)+.78,2.1,.9,'#f7dc85');}}if(f.k==='cry'&&m){tone(700,260,.9,.14,'sine');rumble(500,.8);}if(f.k==='wrong'&&m){tone(140,110,.12,.14,'sawtooth');rumble(80,.6);}if(f.k==='swap'){laugh();rumble(200,.6);}}};
 })();
 
 /* ===== Malecón ===== */

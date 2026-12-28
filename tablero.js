@@ -95,6 +95,7 @@ const TAB=(()=>{
     const sv=nuevo&&e.corte?1:Math.min(1,dt*(k==='t_mueve'?5:3.4));camP.lerp(T1.set(...cp),sv);camT.lerp(T1.set(...ct),sv);cam.position.copy(camP);cam.position.y+=Math.sin(T*50)*VM.jolt*.1;cam.lookAt(camT);cam.updateMatrixWorld();
     if(e.pops&&t>.5&&ap.una('pp'+e.id))e.pops.forEach((v,i)=>{if(v)pop((v>0?'+':'')+v,px[i].x,3,px[i].z,v>0?'#9dffa8':'#ff8a80');});
     if(fo&&t>1&&!foto){foto=true;$('flash').style.opacity=.9;setTimeout(()=>$('flash').style.opacity=0,90);SFX.play('flash',1);}
+    if(e.mal&&k==='t_efecto'&&e.who>=0&&t>.7&&ap.una('bu'+e.id)&&(e.id*7)%10<6)COPA.burla('burlaMal',e.who);
     {const v=/^t_(turno|dado|mueve|efecto|vector|ronda|salto|apuesta)$/.test(k);$('tabB').hidden=!v||!$('guiaT').hidden||!!e.car&&innerHeight>innerWidth;if(!v&&!$('guiaT').hidden)abreGuia(false);const c=e.car;$('cas').hidden=!c||!$('guiaT').hidden;if(c){txt('casT',c[0]);txt('casD',c[1]);}}
     panel(s,w);}
   function gesto(v,T,ap){const l=ap.linea(),ha=l&&ap.n<l[0].length;v.gesto=ap.cara();v.head.rotation.set(ha?Math.sin(T*9)*.05:0,Math.sin(T*1.3)*.15,Math.sin(T*2.2)*.06);const m=ha?Math.sin(T*5.2):0;v.arm(0,-.5,.8,.2);v.arm(1,.5+.12*m,ha?1.25+.25*m:.6,.35);}

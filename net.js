@@ -1,7 +1,7 @@
 /* EN LÍNEA. El que inicia la fiesta manda: corre las reglas y los bots. Los demás predicen lo suyo al instante y se corrigen con lo que él envía.
    PeerJS solo presenta a los navegadores con el código; después hablan directo entre ellos. */
 const NET=(()=>{
-  const VER=4,PRE='vectormania-',ABC='ACEFHKLMPRTXY',FIJO={P:1,tr:1,ob:1,c:1,fx:1};
+  const VER=5,PRE='vectormania-',ABC='ACEFHKLMPRTXY',FIJO={P:1,tr:1,ob:1,c:1,fx:1};
   let peer=null,yo='h',jefe=null,gente=[],conns=new Map(),n=0,todos=null,wk=null,latido=0;
   let last={},base={},sello={},hist=[],seq=0,mand=[],env=0,ajenos=[],pend=[],pred={},err=[],esperaT=0;
   const N={role:null,code:'',get on(){return !!N.role;},get gente(){return gente;},get yo(){return yo;},ms:0};
@@ -95,8 +95,8 @@ const NET=(()=>{
 
   /* ---- anfitrión ---- */
   N.quien=i=>{const g=gente.find(g=>g.who===i);return g?g.id:null;};
-  N.entrada=i=>{const id=N.quien(i),c=id&&conns.get(id);if(!c)return null;const max=Math.round(.22/G.DT);let P=null;while(c.q.length>max){const e=c.q.shift();c.ack=e.s;if(e.q.aP||e.q.bP||e.q.pose>=0)P=e.q;}
-    const e=c.q.shift();if(!e){c.cur={...c.cur,aP:!!(P&&P.aP),bP:!!(P&&P.bP),pose:P?P.pose:-1};return c.cur;}c.ack=e.s;c.cur=P?{...e.q,aP:e.q.aP||P.aP,bP:e.q.bP||P.bP,pose:e.q.pose>=0?e.q.pose:P.pose}:e.q;return c.cur;};
+  N.entrada=i=>{const id=N.quien(i),c=id&&conns.get(id);if(!c)return null;const max=Math.round(.22/G.DT);let P=null;const pp=c.pp||(c.pp=[]);/* si llegan varias teclas juntas, salen una por una: no se pierde ninguna */while(c.q.length>max){const e=c.q.shift();c.ack=e.s;if(e.q.pose>=0)pp.push(e.q.pose);if(e.q.aP||e.q.bP)P=e.q;}
+    const e=c.q.shift();if(!e){c.cur={...c.cur,aP:!!(P&&P.aP),bP:!!(P&&P.bP),pose:pp.length?pp.shift():-1};return c.cur;}c.ack=e.s;if(e.q.pose>=0)pp.push(e.q.pose);c.cur={...e.q,aP:e.q.aP||!!(P&&P.aP),bP:e.q.bP||!!(P&&P.bP),pose:pp.length?pp.shift():-1};return c.cur;};
   const corto=q=>[Math.round(q.x*100)/100,Math.round(q.y*100)/100,(q.a?1:0)|(q.b?2:0)|(q.aP?4:0)|(q.bP?8:0),q.pose,Math.round(q.ax*100)/100,Math.round(q.ay*100)/100,q.as||0];
   N.pasos=(ins,D)=>{for(const f of w.fx)pend.push(pack(f));ajenos=ins;};
   N.envia=(dt,ya)=>{env+=dt;if(!ya&&env<.045)return;env=0;const f=foto(w),d=diff(last,f);last=f;const q=ajenos.map(corto);for(const[id,c]of conns)manda(c.c,{t:'s',n,k:c.ack,d,f:pend,q});pend=[];};

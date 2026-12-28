@@ -408,12 +408,14 @@ const Sims = (() => {
     const PAR=[['rounds','Cantidad de rondas',3,12,1,''],['show','Tiempo para memorizar',.5,2,.05],['time','Tiempo para responder',.6,2,.05],['rev','Rondas al revés',0,2,.1]];
     const NAMES=['△','□','✕','○'];
     function round(w){const r=w.rng;w.n++;const L=Math.min(7,3+Math.floor((w.n-1)/2)),s=[];while(s.length<L){const v=Math.floor(r()*4);if(s.length>1&&s[s.length-1]===v&&s[s.length-2]===v)continue;s.push(v);}
-      w.show=s;w.rev=w.n>2&&r()<.38*w.P.rev;w.seq=w.rev?[...s].reverse():s;w.ph='see';w.pt=0;w.tS=(.75+L*.42)*w.P.show+(w.rev?.35:0);w.tA=(1.3+L*.72)*w.P.time;w.done=0;for(const o of pr(w)){o.in=[];o.st='';}w.fx.push({k:'show'});}
+      w.show=s;w.rev=w.n>2&&r()<.38*w.P.rev;w.seq=w.rev?[...s].reverse():s;w.ph='see';w.pt=0;w.tS=(.75+L*.42)*w.P.show+(w.rev?.35:0);w.tA=(1.3+L*.72)*w.P.time;w.done=0;for(const o of pr(w)){o.in=[];o.st='';o.an='';o.tk=-9;o.esp=0;}w.fx.push({k:'show'});}
     function make(seed,P,n){const w={P,rng:rng(seed),time:0,n:0,over:false,fx:[],r:fila(n,i=>({id:i,in:[],st:'',score:0,good:0,tt:0,out:false,poseT:-9,pose:-1}))};round(w);return w;}
     function step(w,ins,dt){w.fx.length=0;w.time+=dt;w.pt+=dt;
-      if(w.ph==='see'){if(w.pt>=w.tS){w.ph='go';w.pt=0;w.fx.push({k:'hide'});}return;}
+      /* quien se adelanta no pierde la tecla: lo del último medio segundo vale; lo de antes avisa y espera a que pare */
+      if(w.ph==='see'){for(const o of pr(w)){const q=ins[o.id]||NIL;if(q.pose<0)continue;if(w.tS-w.pt<.55&&!o.esp)o.an+=q.pose;else{o.esp=1;o.an='';w.fx.push({k:'espera',i:o.id});}o.tk=w.time;}
+        if(w.pt>=w.tS){w.ph='go';w.pt=0;w.fx.push({k:'hide'});for(const o of pr(w)){const L=[...o.an].map(Number);o.pre=[];if(L.length&&L.every((v,k)=>v===w.seq[k]))o.pre=L;else if(L.length)o.esp=1;}}return;}
       if(w.ph==='end'){if(w.pt>1.5){if(w.n>=w.P.rounds)w.over=true;else round(w);}return;}
-      for(const o of pr(w)){const q=ins[o.id]||NIL;if(q.pose<0||o.st)continue;const k=o.in.length;o.in.push(q.pose);o.pose=q.pose;o.poseT=w.time;
+      for(const o of pr(w)){let q=ins[o.id]||NIL;if(o.pre&&o.pre.length){if(q.pose>=0)o.pre.push(q.pose);q={...q,pose:o.pre.shift()};}if(q.pose<0||o.st)continue;if(o.esp){const j=w.time-o.tk<.4;o.tk=w.time;if(j)continue;o.esp=0;}const k=o.in.length;o.in.push(q.pose);o.pose=q.pose;o.poseT=w.time;
         if(q.pose!==w.seq[k]){o.st='bad';w.fx.push({k:'bad',i:o.id});}
         else if(k+1===w.seq.length){o.st='ok';o.good++;o.tt+=w.pt;const p=10+[6,4,2,1,0][w.done];w.done++;o.score+=p;w.fx.push({k:'ok',i:o.id,p});}else w.fx.push({k:'key',i:o.id,v:q.pose});}
       if(w.pt>=w.tA||pr(w).every(o=>o.st)){for(const o of pr(w))if(!o.st){o.st='late';w.fx.push({k:'late',i:o.id});}w.ph='end';w.pt=0;}

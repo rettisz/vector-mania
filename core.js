@@ -59,7 +59,7 @@ function readPad(dt){
   const b=i=>g.buttons[i]?g.buttons[i].value:0,std=g.mapping==='standard',dz=v=>Math.abs(v)<.18?0:Math.sign(v)*(Math.abs(v)-.18)/.76;
   const X=std?0:1,O=std?1:2,Q=std?2:0,TR=3;
   let sx=dz(g.axes[0]||0),sy=-dz(g.axes[1]||0),dx=0,dy=0;if(std){dx=(b(15)>.5)-(b(14)>.5);dy=(b(12)>.5)-(b(13)>.5);}
-  o.x=clamp(sx+dx,-1,1);o.y=clamp(sy+dy,-1,1);
+  o.x=clamp(sx+dx,-1,1);o.y=clamp(sy+dy,-1,1);inp.rx=dz(g.axes[2]||0);inp.ry=-dz(g.axes[std?3:5]||0);
   const n={x:b(X)>.5,o:b(O)>.5,q:b(Q)>.5,t:b(TR)>.5,r2:b(7)>.25,l2:b(6)>.25,r1:b(5)>.5,l1:b(4)>.5,opt:b(9)>.5,tp:b(std?17:13)>.5,L:o.x<-.55,R:o.x>.55,U:o.y>.55,D:o.y<-.55,du:dy>0,dd:dy<0,dl:dx<0,dr:dx>0},hit=k=>n[k]&&!pp[k];
   o.a=n.x||n.r2||n.r1;o.b=n.q||n.l2||n.l1||n.o;
   if(hit('tp')&&(playing()||state==='pause'))ayuda();
@@ -98,8 +98,8 @@ function rumble(ms,a,b=a){
   if(inp.dev==='pad'&&pad&&pad.vibrationActuator){try{const q=pad.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:clamp(a,0,1),weakMagnitude:clamp(b,0,1)});q&&q.catch&&q.catch(()=>{});}catch{}}
   else if(inp.dev==='touch'&&navigator.vibrate&&a>.45){try{navigator.vibrate(Math.min(ms,60))}catch{}}}
 /* nombres de botones según el control en uso */
-const BTN={key:{a:'Espacio o clic',b:'Shift o clic derecho',move:'WASD o flechas',x:'A y D, o flechas',aim:'Mueve el mouse',pose:'WASD o flechas'},
-  pad:{a:'R2 o Equis',b:'L2 o Cuadrado',move:'Stick izquierdo',x:'Stick izquierdo',aim:'Cualquier stick',pose:'Triángulo, Cuadrado, Equis, Círculo'},
+const BTN={key:{a:'Espacio o clic',b:'Shift o clic derecho',move:'WASD o flechas',x:'A y D, o flechas',aim:'Mueve el mouse',mira:'Mueve el mouse',pose:'WASD o flechas'},
+  pad:{a:'R2 o Equis',b:'L2 o Cuadrado',move:'Stick izquierdo',x:'Stick izquierdo',aim:'Cualquier stick',mira:'Stick derecho',pose:'Triángulo, Cuadrado, Equis, Círculo'},
   touch:{a:'Botón grande',b:'Botón chico',move:'Pulgar del otro lado',x:'Pulgar del otro lado',aim:'Toca donde quieras disparar',pose:'Los cuatro botones'}};
 const KEYN={key:['W','A','S','D'],pad:['△','□','✕','○'],touch:['','','','']};
 /* botones a la vista mientras juegas: siempre salen al abrir el juego; se quitan con P o con el panel táctil del mando */
@@ -109,7 +109,7 @@ function showDev(){
   $('pl').hidden=!(on&&t&&c.move);$('pa').hidden=!(on&&t&&c.a&&!c.aim);$('pb').hidden=!(on&&t&&c.b&&!c.aim);$('dia').hidden=!(on&&c.pose);
   if(c){$('pa').textContent=c.a||'';$('pb').textContent=c.b||'';$('pb').classList.toggle('big',!c.move);
     document.querySelectorAll('#dia button').forEach((b,i)=>{b.innerHTML=`<small>${c.names&&inp.dev==='pad'?'':KEYN[inp.dev][i]}</small>${(c.names||Sims.dice.POSE)[i]}`;});
-    const n={a:'a',b:'b',move:'move',x:'x',aim:'aim',pose:'pose'},r=[];if(c.move)r.push([c.move,n[c.axis==='x'?'x':'move']]);if(c.aim)r.push([c.aimL||'Apuntar',n.aim]);if(c.a&&!(c.aim&&t))r.push([c.a,n.a]);if(c.b&&!(c.aim&&t))r.push([c.b,n.b]);if(c.pose)r.push([c.poseL||'Posar',n.pose]);
+    const n={a:'a',b:'b',move:'move',x:'x',aim:'aim',pose:'pose'},r=[];if(c.move)r.push([c.move,n[c.axis==='x'?'x':'move']]);if(c.aim||c.mira&&!t)r.push([c.aimL||'Apuntar',c.mira?'mira':n.aim]);if(c.a&&!(c.aim&&t))r.push([c.a,n.a]);if(c.b&&!(c.aim&&t))r.push([c.b,n.b]);if(c.pose)r.push([c.poseL||'Posar',n.pose]);
     $('ctl').innerHTML=r.map(([a,b])=>`<dt>${a}</dt><dd data-k="${b}"></dd>`).join('');
     const y=$('ayuda');y.hidden=!(on&&!t&&!c.pose&&verAyuda);const h=r.concat([['Ocultar','ay']]).map(([a,b])=>`<div class="k_${b}"><i data-k="${b}"></i><b>${a}</b></div>`).join('');if(y.dataset.h!==h){y.dataset.h=h;y.innerHTML=h;}}
 }

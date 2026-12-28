@@ -29,7 +29,7 @@ button.go{background:var(--rojo);border-color:var(--oro);font-size:calc(26*var(-
 #ruta{flex:1;background:var(--tinta);border-radius:calc(10*var(--u));padding:calc(6*var(--u)) calc(8*var(--u)) calc(7*var(--u))}
 #prog{height:calc(6*var(--u));border-radius:calc(3*var(--u));background:#4a4040;margin-top:calc(5*var(--u));overflow:hidden}
 #prog i{display:block;height:100%;width:100%;background:var(--oro);transform-origin:0 0;transform:scaleX(0)}
-#warn{position:absolute;left:0;right:0;top:calc(104*var(--u));text-align:center;font:400 clamp(calc(30*var(--u)),7vw,calc(58*var(--u)))/1 "Lilita One",Impact,sans-serif;color:#fff;-webkit-text-stroke:calc(9*var(--u)) var(--tinta);paint-order:stroke fill;padding-top:max(0px,env(safe-area-inset-top))}
+#warn{position:absolute;left:0;right:0;top:calc(104*var(--u));text-align:center;font:400 clamp(calc(30*var(--u)),7vw,calc(46*var(--u)))/1 "Lilita One",Impact,sans-serif;color:#fff;-webkit-text-stroke:calc(9*var(--u)) var(--tinta);paint-order:stroke fill;padding-top:max(0px,env(safe-area-inset-top))}
 
 .tag{position:absolute;left:0;top:0;width:calc(66*var(--u));text-align:center;font-size:calc(13*var(--u));line-height:1.1;color:#fff;-webkit-text-stroke:calc(3*var(--u)) var(--tinta);paint-order:stroke fill}
 .tag i{display:block;height:calc(6*var(--u));border-radius:calc(3*var(--u));background:var(--tinta);margin-top:calc(2*var(--u));padding:calc(1*var(--u));overflow:hidden}
@@ -117,6 +117,10 @@ body.espejo #gen{opacity:0!important}
 @media(orientation:portrait){#gen{top:max(calc(12*var(--u)),env(safe-area-inset-top))}body:has(#aviso:not([hidden])) #gen{top:calc(max(16*var(--u),env(safe-area-inset-top)) + 84*var(--u))}}
 #ayuda{position:absolute;left:max(calc(16*var(--u)),env(safe-area-inset-left));bottom:max(calc(14*var(--u)),env(safe-area-inset-bottom));display:grid;gap:calc(8*var(--u))}#ayuda[hidden],body[data-st=pre] #ayuda{display:none}#ayuda div{display:grid;grid-template-columns:calc(112*var(--u)) auto;align-items:center;justify-content:start;gap:calc(12*var(--u))}#ayuda i{display:block;height:calc(42*var(--u))}#ayuda .k_move i,#ayuda .k_aim i{height:calc(72*var(--u))}#ayuda .k_ay i{height:calc(32*var(--u))}#ayuda b{font:400 calc(20*var(--u))/1.1 "Lilita One",Impact,sans-serif;color:#fff6e0;-webkit-text-stroke:calc(4*var(--u)) var(--tinta);paint-order:stroke fill}#ayuda .k_ay b{font-size:calc(14*var(--u))}
 @media(orientation:portrait){#ayuda{bottom:calc(96*var(--u))}}
+/* cada aviso en su hueco: que no tape lo que hay que mirar */
+body[data-g=pedidos] #warn{top:calc(306*var(--u))}body[data-g=pasaje] #warn{top:calc(92*var(--u))}body[data-g=ritmo] #warn{top:calc(226*var(--u))}body[data-g=formas] #warn{top:calc(104*var(--u))}body[data-g=sapo] #warn,body[data-g=basket] #warn,body[data-g=bolos] #warn{top:calc(78*var(--u))}body[data-g=sapo] #vox,body[data-g=basket] #vox,body[data-g=bolos] #vox,body[data-g=pedidos] #vox,body[data-g=pasaje] #vox,body[data-g=formas] #vox{top:calc(50*var(--u))}
+@media(orientation:portrait){body[data-g=pedidos] #warn{top:62vh}body[data-g=ritmo] #warn{top:60vh}body[data-g=pasaje] #warn,body[data-g=formas] #warn,body[data-g=sapo] #warn,body[data-g=basket] #warn,body[data-g=bolos] #warn{top:calc(112*var(--u))}body[data-g=sapo] #vox,body[data-g=basket] #vox,body[data-g=bolos] #vox,body[data-g=pedidos] #vox,body[data-g=pasaje] #vox,body[data-g=formas] #vox{top:calc(74*var(--u))}}
+@media(max-height:480px){body[data-g=pedidos] #warn{top:calc(196*var(--u))}body[data-g=ritmo] #warn{top:calc(150*var(--u))}body[data-g=pasaje] #warn,body[data-g=formas] #warn,body[data-g=sapo] #warn,body[data-g=basket] #warn,body[data-g=bolos] #warn{top:calc(58*var(--u))}}
 #meta{position:absolute;left:4vw;right:4vw;top:calc(178*var(--u));text-align:center;font:400 calc(30*var(--u))/1.1 "Lilita One",Impact,sans-serif;color:#ffe14a;-webkit-text-stroke:calc(6*var(--u)) var(--tinta);paint-order:stroke fill}
 #prac{position:absolute;right:max(calc(16*var(--u)),env(safe-area-inset-right));bottom:calc(120*var(--u));display:grid;justify-items:end;gap:calc(8*var(--u));pointer-events:none!important}#prac[hidden]{display:none}#pracT{font:400 calc(24*var(--u))/1.1 "Lilita One",Impact,sans-serif;color:#9dffa8;-webkit-text-stroke:calc(5*var(--u)) var(--tinta);paint-order:stroke fill;white-space:nowrap}#bPrac{pointer-events:auto!important;min-height:calc(46*var(--u));min-width:calc(170*var(--u));font-size:calc(19*var(--u));padding:calc(4*var(--u)) calc(14*var(--u))}#bPrac[hidden]{display:none}
 @media(orientation:portrait){#meta{top:calc(214*var(--u));font-size:calc(26*var(--u))}#prac{right:auto;left:50%;transform:translateX(-50%);justify-items:center;bottom:calc(24*var(--u))}#pracT{font-size:calc(17*var(--u))}#bPrac{min-height:calc(42*var(--u));min-width:calc(130*var(--u));font-size:calc(16*var(--u))}}
@@ -275,6 +279,7 @@ label.c{display:flex;gap:calc(10*var(--u));align-items:center;min-height:calc(36
 <script src="juegos2.js"></script>
 <script src="juegos3.js"></script>
 <script src="juegos4.js"></script>
+<script src="juegos5.js"></script>
 <script src="musica.js"></script>
 <script src="sfx.js"></script>
 <script src="net.js"></script>
