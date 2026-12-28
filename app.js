@@ -87,6 +87,8 @@ function cfgList(){const L=[['bots','Habilidad de los bots',0,1,.05],...G.PAR];$
 /* volumen general: el mismo en Configuración, Pausa y Ajustes; en teclado también con + y - */
 function volumen(v,avisa){cfg.vol=Math.round(clamp(v,0,1)*20)/20;if(ac&&ac.sal)ac.sal.gain.setTargetAtTime(cfg.vol**2,ac.currentTime,.03);const t=Math.round(cfg.vol*100)+'%';document.querySelectorAll('.vol').forEach(e=>e.value=cfg.vol);document.querySelectorAll('.volO').forEach(e=>e.textContent=t);if(avisa){save();SFX.play('clic',.8);if(avisa===2)aviso('Volumen '+t);}}
 document.querySelectorAll('.vol').forEach(e=>{e.oninput=()=>{volumen(+e.value);save();};e.onchange=()=>volumen(+e.value,1);});volumen(cfg.vol);
+function sensa(v){cfg.sens=Math.round(clamp(v||1,.3,2.5)*10)/10;document.querySelectorAll('.sen').forEach(e=>e.value=cfg.sens);document.querySelectorAll('.senO').forEach(e=>e.textContent=Math.round(cfg.sens*100)+'%');}
+document.querySelectorAll('.sen').forEach(e=>{e.oninput=()=>{sensa(+e.value);save();};});sensa(cfg.sens);
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.target.id==='cod')return;if(e.key==='+'||e.key==='-')volumen(cfg.vol+(e.key==='+'?.1:-.1),2);});
 $('kSame').onchange=e=>{cfg.same=e.target.checked;save();};$('kLeft').onchange=e=>{cfg.left=e.target.checked;save();showDev();};$('kMute').onchange=e=>{cfg.mute=e.target.checked;save();audio();};
 function openCfg(){from=state;state='cfg';cfgList();scr('sCfg');}

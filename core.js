@@ -17,12 +17,20 @@ const TACTIL=matchMedia('(pointer:coarse)').matches;
 const inp=VM.inp={...Sims.NIL,dev:cfg.dev==='touch'&&!TACTIL?'key':cfg.dev||(TACTIL?'touch':'key'),an:0,bn:0,pn:[],mx:0,my:0,cx:0,cy:.1};
 const keys=new Set(),fing=new Map();let mA=false,mB=false,stick=null,padIdx=-1,pp={},pad=null,habia=false;
 function setDev(d){cfg.dev=d;save();clearInput();inp.dev=d;showDev();}
-function clearInput(){keys.clear();fing.clear();mA=mB=false;stick=null;inp.an=inp.bn=0;inp.pn.length=0;drawPads();}
+/* PRIMERA PERSONA. PC: mouse mira, clic dispara, clic derecho apunta, WASD, Espacio salta, Shift corre, R recarga. El mouse se captura al hacer clic. */
+const fps=()=>!!(V&&V.ctl.fps);inp.yaw=0;inp.pit=0;inp.zoom=false;let capt=false,suelto=false,mirad=null,mudx=0;
+const gira=(x,y)=>{const z=inp.zoom?.5:1,s=(cfg.sens||1)*z;inp.yaw=Math.atan2(Math.sin(inp.yaw-x*s),Math.cos(inp.yaw-x*s));inp.pit=clamp(inp.pit-y*s,-1.2,1.2);};
+const atrapa=()=>{if(inp.dev==='key'&&fps()&&playing()&&document.pointerLockElement!==gl&&!suelto){try{const p=gl.requestPointerLock();p&&p.catch&&p.catch(()=>{suelto=true;});}catch{suelto=true;}}};
+document.addEventListener('pointerlockchange',()=>{const on=document.pointerLockElement===gl;if(capt&&!on&&fps()&&playing()&&$('sPause').hidden)togglePause();capt=on;});document.addEventListener('pointerlockerror',()=>{suelto=true;});
+/* cada cuadro: suelta el mouse fuera del juego; si el navegador no deja capturarlo, girar también con el borde de la pantalla */
+function miraFps(dt){if(capt&&(!(fps()&&playing())||!$('sPause').hidden)){capt=false;document.exitPointerLock();}if(!fps()||!playing())return;if(inp.dev==='key'){inp.zoom=mB;if(suelto&&!capt&&Math.abs(inp.mx)>.72)gira(Math.sign(inp.mx)*(Math.abs(inp.mx)-.72)*9*dt,0);}else if(inp.dev==='pad'){const c=v=>v*Math.abs(v)**.5;gira(c(inp.rx||0)*3.1*dt,-c(inp.ry||0)*1.9*dt);}else inp.zoom=false;}
+function clearInput(){keys.clear();fing.clear();mirad=null;mA=mB=false;stick=null;inp.an=inp.bn=0;inp.pn.length=0;drawPads();}
 const KA=['Space'],KB=['ShiftLeft','ShiftRight','KeyE'],KM={KeyW:0,ArrowUp:0,KeyA:1,ArrowLeft:1,KeyS:2,ArrowDown:2,KeyD:3,ArrowRight:3};
 addEventListener('keydown',e=>{
   if(e.target.matches&&e.target.matches('input')&&e.code!=='Escape')return;
-  if(playing()&&(KA.includes(e.code)||KB.includes(e.code)||e.code in KM)){e.preventDefault();if(inp.dev==='key'&&!e.repeat){keys.add(e.code);if(KA.includes(e.code))inp.an++;if(KB.includes(e.code))inp.bn++;if(e.code in KM)inp.pn.push(KM[e.code]);}return;}
+  if(playing()&&(KA.includes(e.code)||KB.includes(e.code)||e.code in KM)){e.preventDefault();if(inp.dev==='key'&&!e.repeat&&fps()){keys.add(e.code);if(e.code==='Space')inp.bn++;}else if(inp.dev==='key'&&!e.repeat){keys.add(e.code);if(KA.includes(e.code))inp.an++;if(KB.includes(e.code))inp.bn++;if(e.code in KM)inp.pn.push(KM[e.code]);}return;}
   if(e.repeat)return;
+  if(e.code==='KeyR'&&playing()&&fps()){if(inp.dev==='key')inp.pn.push(0);return;}
   if(e.code==='KeyR'&&!NET.on&&cur&&state!=='cfg'&&state!=='menu')start();
   else if(e.code==='KeyP'){if(inp.dev==='key')ayuda();}else if(e.code==='Escape')togglePause();
   else if(!playing()&&e.code.startsWith('Arrow')){e.preventDefault();nav({ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.code]);}
@@ -32,17 +40,19 @@ const gl=$('gl');
 const ndc=e=>{inp.mx=e.clientX/innerWidth*2-1;inp.my=1-e.clientY/innerHeight*2;};
 gl.addEventListener('pointerdown',e=>{
   if(!playing())return;e.preventDefault();if(inp.dev!=='pad')ndc(e);
-  if(e.pointerType==='mouse'){if(inp.dev!=='key')return;if(e.button===0){mA=true;inp.an++;}if(e.button===2){mB=true;inp.bn++;}return;}
+  if(e.pointerType==='mouse'){if(inp.dev!=='key')return;if(fps()){if(!capt&&!suelto){atrapa();return;}if(e.button===0){mA=true;inp.an++;}if(e.button===2)mB=true;return;}if(e.button===0){mA=true;inp.an++;}if(e.button===2){mB=true;inp.bn++;}return;}
   if(inp.dev!=='touch')return;const c=V.ctl;if(c.aim){fing.set(e.pointerId,'a');inp.an++;return;}
   const side=(e.clientX>innerWidth/2)!==cfg.left;let r;
+  if(fps()&&side){for(const[id,v]of[['pa','a'],['pb','b']]){const q=$(id).getBoundingClientRect();if(Math.hypot(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2)<q.width*.62){fing.set(e.pointerId,v);v==='a'?inp.an++:inp.bn++;}}if(!mirad)mirad={id:e.pointerId,x:e.clientX,y:e.clientY};drawPads();return;}
   if(!side)r=c.move?'s':'b';else{r='a';if(c.b&&c.move){const q=$('pb').getBoundingClientRect();if(Math.hypot(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2)<q.width*.68)r='b';}}
   if(c.pose)return;
   if(r==='s'){if(stick)return;stick={id:e.pointerId,x:e.clientX,y:e.clientY,vx:0,vy:0};}else{fing.set(e.pointerId,r);r==='a'?inp.an++:inp.bn++;}drawPads();
 });
-addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){if(inp.dev==='key')ndc(e);return;}
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){if(inp.dev==='key'){if(fps()&&playing()&&(capt||suelto)&&$('sPause').hidden)gira(clamp(e.movementX,-200,200)*.0024,clamp(e.movementY,-200,200)*.0024);ndc(e);}return;}
+  if(mirad&&e.pointerId===mirad.id){gira((e.clientX-mirad.x)*.0062,(e.clientY-mirad.y)*.0048);mirad.x=e.clientX;mirad.y=e.clientY;}
   if(V&&V.ctl.aim&&fing.has(e.pointerId))ndc(e);
   if(stick&&e.pointerId===stick.id){let x=e.clientX-stick.x,y=e.clientY-stick.y;const l=Math.hypot(x,y),m=44;if(l>m){stick.x+=x*(1-m/l);stick.y+=y*(1-m/l);x*=m/l;y*=m/l;}stick.vx=x/m;stick.vy=-y/m;drawPads();}});
-const up=e=>{if(e.pointerType==='mouse'){if(e.button===0||e.type!=='pointerup')mA=false;if(e.button===2||e.type!=='pointerup')mB=false;return;}fing.delete(e.pointerId);if(stick&&stick.id===e.pointerId)stick=null;drawPads();};
+const up=e=>{if(e.pointerType==='mouse'){if(e.button===0||e.type!=='pointerup')mA=false;if(e.button===2||e.type!=='pointerup')mB=false;return;}fing.delete(e.pointerId);if(mirad&&mirad.id===e.pointerId)mirad=null;if(stick&&stick.id===e.pointerId)stick=null;drawPads();};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>{clearInput();pause();});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();pause();}});
 for(const b of document.querySelectorAll('#dia button'))b.addEventListener('pointerdown',e=>{e.preventDefault();if(playing()&&inp.dev===(e.pointerType==='mouse'?'key':'touch'))inp.pn.push(+b.dataset.p);});
@@ -61,11 +71,12 @@ function readPad(dt){
   let sx=dz(g.axes[0]||0),sy=-dz(g.axes[1]||0),dx=0,dy=0;if(std){dx=(b(15)>.5)-(b(14)>.5);dy=(b(12)>.5)-(b(13)>.5);}
   o.x=clamp(sx+dx,-1,1);o.y=clamp(sy+dy,-1,1);inp.rx=dz(g.axes[2]||0);inp.ry=-dz(g.axes[std?3:5]||0);
   const n={x:b(X)>.5,o:b(O)>.5,q:b(Q)>.5,t:b(TR)>.5,r2:b(7)>.25,l2:b(6)>.25,r1:b(5)>.5,l1:b(4)>.5,opt:b(9)>.5,tp:b(std?17:13)>.5,L:o.x<-.55,R:o.x>.55,U:o.y>.55,D:o.y<-.55,du:dy>0,dd:dy<0,dl:dx<0,dr:dx>0},hit=k=>n[k]&&!pp[k];
-  o.a=n.x||n.r2||n.r1;o.b=n.q||n.l2||n.l1||n.o;
+  o.a=n.x||n.r2||n.r1;o.b=n.q||n.l2||n.l1||n.o;if(fps()){o.a=n.r2||n.r1;o.b=n.x;inp.zoom=n.l2||n.l1;}
   if(hit('tp')&&(playing()||state==='pause'))ayuda();
   if(playing()){
     const outed=w.r[cfg.who].out&&w.time-(w.r[cfg.who].outT||0)>.8;
     if(hit('opt'))togglePause();else if(outed&&!NET.on&&hit('x'))start();
+    else if(fps()){if(hit('r2')||hit('r1'))inp.an++;if(hit('x'))inp.bn++;if(hit('q'))inp.pn.push(0);}
     else{if(hit('x')||hit('r2')||hit('r1'))inp.an++;if(hit('q')||hit('l2')||hit('l1')||hit('o'))inp.bn++;
       const c=V.ctl;if(c.pose)for(const[k,v]of[['t',0],['du',0],['q',1],['dl',1],['x',2],['dd',2],['o',3],['dr',3]])if(hit(k))inp.pn.push(v);
       if(c.aim){const rx=std?dz(g.axes[2]||0):0,ry=std?-dz(g.axes[3]||0):0,ax=clamp(o.x+rx,-1,1),ay=clamp(o.y+ry,-1,1),s=1.75*dt,a=innerWidth/innerHeight;inp.cx=clamp(inp.cx+ax*Math.abs(ax)**.4*s*(a>1?.85:1.5),-1,1);inp.cy=clamp(inp.cy+ay*Math.abs(ay)**.4*s*(a>1?1.5:.7),-1,1);}}
@@ -92,14 +103,15 @@ function readInput(dt){const g=readPad(dt),k=c=>keys.has(c);
   inp.x=clamp((k('KeyD')||k('ArrowRight'))-(k('KeyA')||k('ArrowLeft'))+(stick?stick.vx:0)+g.x,-1,1);
   inp.y=clamp((k('KeyW')||k('ArrowUp'))-(k('KeyS')||k('ArrowDown'))+(stick?stick.vy:0)+g.y,-1,1);
   inp.a=KA.some(k)||mA||held('a')||g.a;inp.b=KB.some(k)||mB||held('b')||g.b;
+  if(fps()&&inp.dev==='key'){inp.a=mA;inp.b=k('Space');const c=k('ShiftLeft')||k('ShiftRight')?1:.78;const l=Math.hypot(inp.x,inp.y)||1;inp.x*=c/Math.max(1,l);inp.y*=c/Math.max(1,l);}miraFps(dt);
   if(inp.dev==='pad'){inp.mx=inp.cx;inp.my=inp.cy;}else{inp.cx=inp.mx;inp.cy=inp.my;}
 }
 function rumble(ms,a,b=a){
   if(inp.dev==='pad'&&pad&&pad.vibrationActuator){try{const q=pad.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:clamp(a,0,1),weakMagnitude:clamp(b,0,1)});q&&q.catch&&q.catch(()=>{});}catch{}}
   else if(inp.dev==='touch'&&navigator.vibrate&&a>.45){try{navigator.vibrate(Math.min(ms,60))}catch{}}}
 /* nombres de botones según el control en uso */
-const BTN={key:{a:'Espacio o clic',b:'Shift o clic derecho',move:'WASD o flechas',x:'A y D, o flechas',aim:'Mueve el mouse',mira:'Mueve el mouse',pose:'WASD o flechas'},
-  pad:{a:'R2 o Equis',b:'L2 o Cuadrado',move:'Stick izquierdo',x:'Stick izquierdo',aim:'Cualquier stick',mira:'Stick derecho',pose:'Triángulo, Cuadrado, Equis, Círculo'},
+const BTN={key:{a:'Espacio o clic',b:'Shift o clic derecho',move:'WASD o flechas',x:'A y D, o flechas',aim:'Mueve el mouse',mira:'Mueve el mouse',fa:'Clic izquierdo',fz:'Clic derecho',fj:'Espacio',fr:'R',fs:'Shift',pose:'WASD o flechas'},
+  pad:{a:'R2 o Equis',b:'L2 o Cuadrado',move:'Stick izquierdo',x:'Stick izquierdo',aim:'Cualquier stick',mira:'Stick derecho',fa:'R2',fz:'L2',fj:'Equis',fr:'Cuadrado',pose:'Triángulo, Cuadrado, Equis, Círculo'},
   touch:{a:'Botón grande',b:'Botón chico',move:'Pulgar del otro lado',x:'Pulgar del otro lado',aim:'Toca donde quieras disparar',pose:'Los cuatro botones'}};
 const KEYN={key:['W','A','S','D'],pad:['△','□','✕','○'],touch:['','','','']};
 /* botones a la vista mientras juegas: siempre salen al abrir el juego; se quitan con P o con el panel táctil del mando */
@@ -109,7 +121,7 @@ function showDev(){
   $('pl').hidden=!(on&&t&&c.move);$('pa').hidden=!(on&&t&&c.a&&!c.aim);$('pb').hidden=!(on&&t&&c.b&&!c.aim);$('dia').hidden=!(on&&c.pose);
   if(c){$('pa').textContent=c.a||'';$('pb').textContent=c.b||'';$('pb').classList.toggle('big',!c.move);
     document.querySelectorAll('#dia button').forEach((b,i)=>{b.innerHTML=`<small>${c.names&&inp.dev==='pad'?'':KEYN[inp.dev][i]}</small>${(c.names||Sims.dice.POSE)[i]}`;});
-    const n={a:'a',b:'b',move:'move',x:'x',aim:'aim',pose:'pose'},r=[];if(c.move)r.push([c.move,n[c.axis==='x'?'x':'move']]);if(c.aim||c.mira&&!t)r.push([c.aimL||'Apuntar',c.mira?'mira':n.aim]);if(c.a&&!(c.aim&&t))r.push([c.a,n.a]);if(c.b&&!(c.aim&&t))r.push([c.b,n.b]);if(c.pose)r.push([c.poseL||'Posar',n.pose]);
+    const n={a:'a',b:'b',move:'move',x:'x',aim:'aim',pose:'pose'},r=[];if(c.move)r.push([c.move,n[c.axis==='x'?'x':'move']]);if(c.aim||c.mira&&!t)r.push([c.aimL||'Apuntar',c.mira?'mira':n.aim]);if(c.a&&!(c.aim&&t))r.push([c.a,n.a]);if(c.b&&!(c.aim&&t))r.push([c.b,n.b]);if(c.pose)r.push([c.poseL||'Posar',n.pose]);if(c.fps){r.length=0;r.push(['Moverte',n.move],['Mirar','mira'],['Disparar',t?n.a:'fa']);if(!t)r.push(['Apuntar','fz']);r.push(['Saltar',t?n.b:'fj']);if(!t)r.push(['Recargar','fr']);if(inp.dev==='key')r.push(['Correr','fs']);}
     $('ctl').innerHTML=r.map(([a,b])=>`<dt>${a}</dt><dd data-k="${b}"></dd>`).join('');
     const y=$('ayuda');y.hidden=!(on&&!t&&!c.pose&&verAyuda);const h=r.concat([['Ocultar','ay']]).map(([a,b])=>`<div class="k_${b}"><i data-k="${b}"></i><b>${a}</b></div>`).join('');if(y.dataset.h!==h){y.dataset.h=h;y.innerHTML=h;}}
 }
