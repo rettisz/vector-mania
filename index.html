@@ -179,6 +179,7 @@ body[data-hab] #ops{bottom:calc(146*var(--u))}#opK{position:absolute;left:50%;tr
 #res li.me{outline:calc(2*var(--u)) solid var(--oro)}#res span{font-weight:600}#res b{font:400 calc(22*var(--u))/1 "Lilita One",Impact,sans-serif;min-width:calc(44*var(--u));text-align:right}
 #fell{position:fixed;left:0;right:0;bottom:max(calc(20*var(--u)),env(safe-area-inset-bottom));display:grid;justify-items:center;gap:calc(8*var(--u));pointer-events:none}
 #fell button{pointer-events:auto}#fell .t{font-size:calc(30*var(--u));-webkit-text-stroke:calc(6*var(--u)) var(--tinta);paint-order:stroke fill;text-align:center}
+.hab{display:grid;gap:calc(6*var(--u))}[data-hb][aria-pressed=true]{background:var(--oro);color:var(--tinta)}
 label.s{display:grid;grid-template-columns:1fr auto;gap:calc(2*var(--u)) calc(10*var(--u))}
 label.s input{grid-column:1/-1;width:100%;height:calc(32*var(--u));accent-color:var(--oro);touch-action:pan-y}
 label.c{display:flex;gap:calc(10*var(--u));align-items:center;min-height:calc(36*var(--u))}label.c input{width:calc(22*var(--u));height:calc(22*var(--u));accent-color:var(--oro)}
@@ -205,6 +206,7 @@ label.c{display:flex;gap:calc(10*var(--u));align-items:center;min-height:calc(36
   <h2>Configuración</h2>
   <div class="row"><button id="bCtl">Control: <span id="ctlN"></span></button><button id="bFull">Pantalla completa</button></div>
   <label class="s"><span>Volumen</span><output class="volO"></output><input type="range" class="vol" min="0" max="1" step=".05" aria-label="Volumen"></label>
+  <div class="s hab"></div>
   <label class="c"><input type="checkbox" id="kLeft2"><span>Controles táctiles para zurdos</span></label>
   <label class="c"><input type="checkbox" id="kMute2"><span>Sin sonido</span></label>
   <div class="row"><button id="bPrac">Practicar contra bots</button><button class="go" id="bMenX">Listo</button></div>
@@ -257,12 +259,14 @@ label.c{display:flex;gap:calc(10*var(--u));align-items:center;min-height:calc(36
   <h2>Pausa</h2>
   <label class="s"><span>Mira</span><output class="senO"></output><input type="range" class="sen" min=".3" max="2.5" step=".1" aria-label="Sensibilidad de la mira"></label>
   <label class="s"><span>Volumen</span><output class="volO"></output><input type="range" class="vol" min="0" max="1" step=".05" aria-label="Volumen"></label>
+  <div class="s hab sinC"></div>
   <div class="row"><button class="go" id="bRes">Seguir</button><button id="bRe">Reiniciar</button><button id="bCfg3">Ajustes</button><button id="bHub3">Menú</button></div>
 </div></section>
 <section class="scr" id="sCfg" hidden><div class="box">
   <h2 id="cT">Ajustes</h2><div id="sl"></div>
   <label class="s"><span>Mira</span><output class="senO"></output><input type="range" class="sen" min=".3" max="2.5" step=".1" aria-label="Sensibilidad de la mira"></label>
   <label class="s"><span>Volumen</span><output class="volO"></output><input type="range" class="vol" min="0" max="1" step=".05" aria-label="Volumen"></label>
+  <div class="s hab"></div>
   <label class="c"><input type="checkbox" id="kSame"><span>Repetir siempre la misma partida</span></label>
   <label class="c"><input type="checkbox" id="kLeft"><span>Controles táctiles para zurdos</span></label>
   <label class="c"><input type="checkbox" id="kMute"><span>Sin sonido</span></label>
@@ -274,6 +278,7 @@ label.c{display:flex;gap:calc(10*var(--u));align-items:center;min-height:calc(36
 <script src="sims.js"></script>
 <script src="sims2.js"></script>
 <script src="sims3.js"></script>
+<script src="sims4.js"></script>
 <script src="core.js"></script>
 <script src="assets.js"></script>
 <script src="rigs.js"></script>
@@ -282,6 +287,7 @@ label.c{display:flex;gap:calc(10*var(--u));align-items:center;min-height:calc(36
 <script src="juegos3.js"></script>
 <script src="juegos4.js"></script>
 <script src="juegos5.js"></script>
+<script src="juegos6.js"></script>
 <script src="musica.js"></script>
 <script src="sfx.js"></script>
 <script src="net.js"></script>
@@ -290,6 +296,7 @@ label.c{display:flex;gap:calc(10*var(--u));align-items:center;min-height:calc(36
 <script src="espejo.js"></script>
 <script src="demos.js"></script>
 <script src="frases.js"></script>
+<script src="voz.js"></script>
 <script src="copa.js"></script>
 <script src="tablero.js"></script>
 <script src="app.js"></script>
