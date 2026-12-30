@@ -13,7 +13,8 @@ const playing=()=>state==='run'||state==='count';
 /* ---------- Controles ---------- */
 /* El control se elige una vez y queda fijo. Los demás aparatos no mueven al personaje ni cambian los botones en pantalla;
    el mouse siempre sirve para los menús. */
-const TACTIL=matchMedia('(pointer:coarse)').matches;
+/* un iPad con teclado o trackpad dice que su puntero es fino: se mira también si la pantalla es táctil */
+const TACTIL=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1&&matchMedia('(any-pointer:coarse)').matches||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 const inp=VM.inp={...Sims.NIL,dev:cfg.dev==='touch'&&!TACTIL?'key':cfg.dev||(TACTIL?'touch':'key'),an:0,bn:0,pn:[],mx:0,my:0,cx:0,cy:.1};
 const keys=new Set(),fing=new Map();let mA=false,mB=false,stick=null,padIdx=-1,pp={},pad=null,habia=false;
 function setDev(d){cfg.dev=d;save();clearInput();inp.dev=d;showDev();}
@@ -41,6 +42,7 @@ const ndc=e=>{inp.mx=e.clientX/innerWidth*2-1;inp.my=1-e.clientY/innerHeight*2;}
 gl.addEventListener('pointerdown',e=>{
   if(!playing())return;e.preventDefault();if(inp.dev!=='pad')ndc(e);
   if(e.pointerType==='mouse'){if(inp.dev!=='key')return;if(fps()){if(!capt&&!suelto){atrapa();return;}if(e.button===0){mA=true;inp.an++;}if(e.button===2)mB=true;return;}if(e.button===0){mA=true;inp.an++;}if(e.button===2){mB=true;inp.bn++;}return;}
+  /* si uno toca la pantalla, manda el dedo: nunca se queda sin controles */if(inp.dev==='key'&&e.pointerType==='touch')setDev('touch');
   if(inp.dev!=='touch')return;const c=V.ctl;if(c.aim){fing.set(e.pointerId,'a');inp.an++;return;}
   const side=(e.clientX>innerWidth/2)!==cfg.left;let r;
   if(fps()&&side){for(const[id,v]of[['pa','a'],['pb','b']]){const q=$(id).getBoundingClientRect();if(Math.hypot(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2)<q.width*.62){fing.set(e.pointerId,v);v==='a'?inp.an++:inp.bn++;}}if(!mirad)mirad={id:e.pointerId,x:e.clientX,y:e.clientY};drawPads();return;}

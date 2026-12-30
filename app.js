@@ -10,7 +10,7 @@ function load(k){DEMO.cierra();
 }
 /* cambia las figuras simples por los modelos; si algo no carga, ese juego sigue con lo simple */
 const armar=k=>{const g=VM.games[k];if(!g.arma||g.lista)return g.lista;return g.lista=g.arma().then(()=>{g.ps1=true;}).catch(e=>{g.lista=null;console.warn('Figuras simples en '+k+':',e.message);});};
-function fresh(seed,P){w=VM.w=G.make(seed,P||cfg.P[cur],5);bots=CAST.map((_,i)=>G.bot((seed*31+i*977)>>>0,cfg.bots,i));acc=0;VM.jolt=0;danger(0);gl.style.filter='';noTags();chipSig='';$('chips').innerHTML='';$('say').hidden=true;warn('');for(const b of bits)b.visible=false;$('ruta').style.visibility=cur==='combi'?'hidden':'';$('sig').style.opacity=0;V.start(w);size();}
+function fresh(seed,P){w=VM.w=G.make(seed,P||cfg.P[cur],5);bots=CAST.map((_,i)=>G.bot((seed*31+i*977)>>>0,cfg.bots,i));DUO.nace(w,bots,seed);acc=0;VM.jolt=0;danger(0);gl.style.filter='';noTags();chipSig='';$('chips').innerHTML='';$('say').hidden=true;warn('');for(const b of bits)b.visible=false;$('ruta').style.visibility=cur==='combi'?'hidden':'';$('sig').style.opacity=0;V.start(w);size();}
 function pre(k){state='pre';load(k);$('pT').textContent=V.name;$('pD').textContent=V.desc;scr('sPre');MUS.pre(k);
   const b=$('bGo'),t=b.dataset.t||(b.dataset.t=b.textContent);if(!V.ps1||!RIG.ready){TELON.k=1;TELON.dir=0;TELON.hasta(Promise.all([V.lista,RIG.wait]));b.disabled=true;b.textContent='Cargando…';Promise.all([V.lista,RIG.wait]).then(()=>{if(cur===k){b.disabled=false;b.textContent=t;if(state==='pre'&&inp.dev!=='touch')b.focus({preventScroll:true});}});}else{b.disabled=false;b.textContent=t;}}
 /* pregunta una sola vez con qué se va a jugar */
@@ -22,7 +22,7 @@ function pideCtl(f){trasCtl=f;state='ctl';$('cKey').hidden=TACTIL;$('cTouch').hi
 function eligeCtl(d){let hay=false;try{hay=[...navigator.getGamepads()].some(Boolean);}catch{}if(d==='pad'&&!hay){$('ctlP').textContent='Conecta el mando y aprieta cualquier botón.';return;}setDev(d);verCtl();const f=trasCtl;trasCtl=null;f&&f();}
 const verCtl=()=>{$('ctlN').textContent=CTLN[inp.dev];};
 function start(){if(NET.on){if(NET.role==='host')NET.jugar(cur);return;}conCtl(()=>comienza(cfg.same?777:Math.random()*1e9|0));}
-function comienza(seed,P){audio();document.activeElement&&document.activeElement.blur();fresh(seed,P);if(NET.on){NET.mundo();NET.cero();}state='count';count=self.PRISA?1.6:3;clearInput();$('fell').hidden=true;scr('');size();document.body.style.setProperty('--yo',CAST[cfg.who][1]);tone(500,500,.1);}
+function comienza(seed,P){audio();document.activeElement&&document.activeElement.blur();fresh(seed,P);DUO.viste();if(NET.on){NET.mundo();NET.cero();}state='count';count=self.PRISA?1.6:3;clearInput();$('fell').hidden=true;scr('');size();document.body.style.setProperty('--yo',CAST[cfg.who][1]);tone(500,500,.1);}
 /* arriba: la meta del juego al arrancar, y el aviso de práctica */
 const PRAC=12;$('bPrac').onclick=()=>NET.deVerdad();addEventListener('keydown',e=>{if(e.code==='Enter'&&VM.prac&&!$('bPrac').hidden)NET.deVerdad();});
 function guiaJuego(){teclasPC();{const t=state==='copa'&&COPA.tono();if(!t||!/^t_/.test(t.tipo))for(const i of['tabB','cas','guiaT'])if(!$(i).hidden){$(i).hidden=true;$('tabP').style.display='';}}const j=['count','run','over'].includes(state),p=j&&VM.prac;/* la meta solo sale en la cuenta: cuando empieza el juego ya no tapa nada */$('meta').hidden=state!=='count';txt('meta',META[cur]||'');$('prac').hidden=!p;if(p){txt('pracT','Práctica: no cuenta. '+Math.max(0,Math.ceil(PRAC-w.time)));$('bPrac').hidden=NET.role!=='host';}
@@ -50,7 +50,7 @@ function tick(dt){
   if(state!=='run')return;
   acc=Math.min(acc+dt,.1);const D=G.DT;$('bAgain2').hidden=NET.on;
   if(NET.role==='guest'){while(acc>=D&&!w.over){acc-=D;take();NET.paso(inp,D);}NET.manda(dt);return;}
-  while(acc>=D&&state==='run'){acc-=D;take();const ins=w.r.map((o,i)=>o.aus?Sims.NIL:mine(i)&&!ghost?inp:(NET.on&&NET.entrada(i))||bots[i](w));G.step(w,ins,D);if(NET.on)NET.pasos(ins,D);
+  while(acc>=D&&state==='run'){acc-=D;take();const ins=w.r.map((o,i)=>o.aus?Sims.NIL:mine(i)&&!ghost&&!DUO.mira?inp:(NET.on&&!(DUO.on&&i===DUO.j)&&NET.entrada(i))||bots[i](w));G.step(w,ins,D);DUO.paso(D);if(NET.on)NET.pasos(ins,D);
     for(const f of w.fx){conSfx(f.k,()=>V.fx(f,w));SFX.ev(f);if(f.k==='out'&&mine(f.i)&&!w.over){$('fT').textContent=V.fell(w.r[f.i]);$('fell').hidden=false;}}
     if(w.over){state='over';overT=w.r[cfg.who].out?1.1:.8;}}
   if(NET.on)NET.envia(dt,w.over);if(VM.prac&&w.time>PRAC)NET.deVerdad();
@@ -122,7 +122,7 @@ const entrar=()=>{const c=$('cod').value;if(c.length!==4||ocup)return;ocup=true;
 $('cod').oninput=()=>{$('cod').value=$('cod').value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if($('cod').value)$('uniE').textContent='';entrar();};
 $('sToca').onclick=PT.toca;$('bEng').onclick=()=>{state='menu';$('kLeft2').checked=cfg.left;$('kMute2').checked=cfg.mute;scr('sMenu');};$('bMenX').onclick=$('bPraX').onclick=hub;$('bPrac').onclick=()=>scr('sPrac');
 $('kLeft2').onchange=e=>{cfg.left=e.target.checked;save();showDev();};$('kMute2').onchange=e=>{cfg.mute=e.target.checked;save();audio();};
-$('bJug').onclick=()=>{if(NET.role==='host'&&!COPA.on){SFX.play('ok',1);COPA.anfitrion();}};$('sVota').onclick=()=>COPA.toca();$('bTab').onclick=()=>{scr('sTab');TAB.carga();};$('bTabX').onclick=()=>scr('sSala');for(const[b,m]of[['bCar','carrera'],['bPun','puntaje']])$(b).onclick=()=>{if(NET.role==='host'&&!COPA.on){SFX.play('ok',1);COPA.tablero(m);}};
+$('bJug').onclick=()=>{if(NET.role==='host'&&!COPA.on){SFX.play('ok',1);COPA.anfitrion();}};$('sVota').onclick=()=>COPA.toca();$('bTab').onclick=()=>{scr('sTab');TAB.carga();CERRO.carga();};$('bTabX').onclick=()=>scr('sSala');for(const[b,m]of[['bCer','cerro'],['bCerL','cerroL'],['bCar','carrera'],['bPun','puntaje']])$(b).onclick=()=>{if(NET.role==='host'&&!COPA.on){SFX.play('ok',1);COPA.tablero(m);}};
 /* foto grupal: la escena sin letreros, para mandar al chat */
 $('bFoto').onclick=()=>{post.sinUI=true;post.render();gl.toBlob(async b=>{const f=new File([b],'vector-mania.png',{type:'image/png'});try{if(TACTIL&&navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f],title:'Vector Mania'});}catch(e){if(e.name==='AbortError')return;}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);aviso('Foto guardada');});post.sinUI=false;};
 /* cambiar de personaje saltando a los ocupados */

@@ -1,7 +1,7 @@
 /* TABLERO VECTOR. Por turnos, con la cámara encima del que juega. Dos modos: 'carrera' (primero en llegar a la meta) y 'puntaje' (más plata al acabar las rondas).
    El anfitrión lleva el guion con las mismas etapas de la copa; aquí se dibujan las que empiezan con t_. */
 const TAB=(()=>{
-  const root=new THREE.Group();root.visible=false;scene.add(root);let listo=null,K={},P=[],vec,mapa={},M=null,dado,num=null,numV='',camP=v3(0,16,20),camT=v3(),et='',px=[],luz=[],fl2,pods=[],glob,sol,combi,marco,trof={},cam0=v3(),foto=false,mon=[],pun;
+  const root=new THREE.Group();root.visible=false;scene.add(root);let listo=null,K={},P=[],vec,mapa={},M=null,dado,dado2,num=null,numV='',camP=v3(0,16,20),camT=v3(),et='',px=[],luz=[],fl2,pods=[],glob,sol,combi,marco,trof={},cam0=v3(),foto=false,mon=[],pun;
   const Q=()=>[0,1,2,3,4].filter(Sims.hay),nom=i=>CAST[i][0],R=()=>Math.random(),ri=n=>R()*n|0;
   /* ---- el recorrido ---- */
   const CP={puntaje:{c:true,p:[[0,12],[10,12.5],[18,8],[18.5,0],[13,-7],[4,-8],[-4,-6],[-11,-9.5],[-18.5,-5],[-18.5,4],[-12,10.5]],n:34,at:[[4,10,[13,3]],[17,23,[-9,-2]]],b:{Centro:[1,3.6],Gamarra:[11.5,3.4],Javier_Prado:[3,-14.5],Costa_Verde:[-11,2.6],Callao:[-24.5,-9.5]}},
@@ -18,7 +18,7 @@ const TAB=(()=>{
     for(const[x,z,s]of[[-22,-23,1.5],[-5,-25,1.7],[13,-24,1.6],[28,-22,1.4]])pon(root,b.Cerro_Casitas,x,0,z,0,s);sol=pon(root,b.Sol_Vector,6,13,-33,0,3.2);glob=pon(root,b.Globo_Vector_Aereo,-8,8,-14,0,1.6);for(const[x,y,z,s]of[[-20,13,-28,1.3],[20,15,-30,1.6],[-34,11,-10,1.2],[33,12,-6,1.2]])pon(root,b.Nube,x,y,z,0,s).nube=1;
     vec=vecG(root,1.2);vec.so=mesh(root,new THREE.PlaneGeometry(1.8,1.2),sombraMat());vec.so.rotation.x=-Math.PI/2;
     P=CAST.map(([,c],i)=>{const p=person(c,{who:RIG.names[i]});root.add(p.g);p.so=mesh(root,new THREE.PlaneGeometry(1.5,1.05),sombraMat());p.so.rotation.x=-Math.PI/2;px[i]={x:0,z:0,y:0};return p;});
-    dado=pon(root,t.Dado,0,0,0,0,.95);combi=new THREE.Group();root.add(combi);pon(combi,t.Combi_Mini,0,.18,0,0,1.5);for(const x of[-.72,.72])for(const z of[-.55,.55])pon(combi,t.Combi_Mini_Rueda_A,x,.27,z,0,1.5);
+    dado=pon(root,t.Dado,0,0,0,0,.95);dado2=pon(root,t.Dado,0,-20,0,0,.95);combi=new THREE.Group();root.add(combi);pon(combi,t.Combi_Mini,0,.18,0,0,1.5);for(const x of[-.72,.72])for(const z of[-.55,.55])pon(combi,t.Combi_Mini_Rueda_A,x,.27,z,0,1.5);
     marco=pon(root,pm.Marco_Foto,0,0,0,0,1.55);for(const n of['Lloron','Peaje','Soplon','Suerte','Campeon'])trof[n]=pon(root,pm['Trofeo_'+n],0,-9,0,0,1.5);pun=pon(root,t.Cartel_Pregunta,0,-20,0,0,1.3);mon=Array.from({length:8},()=>pon(root,f.Moneda,0,-20,0,0,1.6));
     /* cada poder, en 3D, flota sobre quien lo tiene */
     pods=CAST.map(()=>{const g=new THREE.Group();root.add(g);g.k={};const n=k=>{const q=new THREE.Group();g.add(q);q.visible=false;return g.k[k]=q;};let q=n('doble');for(const s of[-1,1]){const d=new THREE.Group();q.add(d);d.position.set(s*.2,s*.07,0);d.rotation.set(.4,s*.5,s*.2);box(d,'#fff6e0',0,0,0,.32,.32,.32);for(const[a,b]of s>0?[[0,0]]:[[-.08,.08],[.08,-.08]])box(d,'#1a1414',a,b,.165,.07,.07,.02);}
@@ -45,7 +45,7 @@ const TAB=(()=>{
   const abreGuia=on=>{if(on&&M)guiaT(M.modo);$('guiaT').hidden=!on;$('tabP').style.display=on?'none':'';};
   const verMapa=on=>{mapaOn=on;$('bMapa').textContent=on?'Volver':'Mapa';};
   $('bMapa').onclick=()=>verMapa(!mapaOn);$('bGuia').onclick=()=>abreGuia($('guiaT').hidden);
-  addEventListener('keydown',e=>{if(state!=='copa'||$('tabB').hidden)return;if(e.code==='KeyM')verMapa(!mapaOn);if(e.code==='KeyC')abreGuia($('guiaT').hidden);});
+  addEventListener('keydown',e=>{if(state!=='copa'||$('tabB').hidden||CERRO.root.visible)return;if(e.code==='KeyM')verMapa(!mapaOn);if(e.code==='KeyC')abreGuia($('guiaT').hidden);});
   const TX={normal:'',premio:'¡Premio!',trampa:'¡Trampa!',peaje:'¡Peaje!',combi:'¡A la combi!',objeto:'¡Objeto!',minijuego:'¡Doble en el próximo juego!',salida:'Salida',viento:'¡Viento de la Costa Verde!',trafico:'¡Tráfico en la Javier Prado!',meta:'¡META!'};
   const OBJ={doble:'Doble dado',escudo:'Escudo',robo:'Mano larga',cambio:'Cambiazo'};
   function pone(on){root.visible=on;if(on){scene.background.set('#9ed0ea');scene.fog.color.set('#9ed0ea');scene.fog.near=46;scene.fog.far=120;hemi.intensity=2.4;gl.style.filter='';}else{scene.fog.near=38;scene.fog.far=120;for(const p of P)if(p)p.gorro=null;}}
@@ -53,7 +53,7 @@ const TAB=(()=>{
   function draw(e,t,dt,T,ap){
     if(!TAB.listo)return;const s=e.s,k=e.tipo,W=innerWidth,H=innerHeight,tl=H>W,F=tl?1.12:1;if(!M||M.modo!==s.modo){for(const m in mapa)mapa[m].g.visible=m===s.modo;M=mapa[s.modo];}const nuevo=et!==e.id,nuevo0=nuevo&&e.corte;if(nuevo){et=e.id;dado.hit=0;foto=false;}
     cam.clearViewOffset();cam.aspect=W/H;cam.fov=tl?56:42;cam.updateProjectionMatrix();glob.position.set(Math.sin(T*.12)*16,8.5+Math.sin(T*.7)*.5,-13+Math.cos(T*.12)*4);sol.rotation.z=Math.sin(T*.6)*.12;for(const q of Object.values(M.n))if(q.gi)q.gi.rotation.y=T*3;
-    const fo=k==='t_foto',pm=k==='t_premio',hab=!!(ap.linea());marco.visible=fo;for(const n in trof)trof[n].visible=pm&&e.tr===n||fo&&n==='Campeon';dado.visible=false;pun.visible=k==='t_sino';combi.visible=false;for(const m of mon)m.visible=false;
+    const fo=k==='t_foto',pm=k==='t_premio',hab=!!(ap.linea());marco.visible=fo;for(const n in trof)trof[n].visible=pm&&e.tr===n||fo&&n==='Campeon';dado.visible=dado2.visible=false;pun.visible=k==='t_sino';combi.visible=false;for(const m of mon)m.visible=false;
     const w=e.who;fr=w;let foc=null;
     P.forEach((p,i)=>{if(!Sims.hay(i)){p.g.visible=p.so.visible=false;return;}const q=px[i];p.anim=null;p.una=0;p.g.visible=true;p.gorro=null;p.g.scale.setScalar(1.12);p.body.rotation.set(0,0,0);p.body.position.set(0,0,0);p.head.rotation.set(0,0,0);p.arm(0,-.52,.55,.08);p.arm(1,.52,.55,.08);p.face(0);
       const ps=(e.s0||s).pos,[ax,az]=sitio(e.s0||s,i,ps[i]);let x=ax,z=az,y=.24,mv=null;const C=k==='t_mueve'&&i===w?e.cam:k==='t_todos'?e.cams[i]:null;
@@ -70,7 +70,7 @@ const TAB=(()=>{
     if(hab||k==='t_sino')gesto(vec,T,ap);else{vec.gesto='pre';vec.arm(0,-.5,.7,.15);vec.arm(1,.5,.7,.15);}vec.g.position.set(vx,vy,vz);vec.so.position.set(vx,vy+.005,vz);
     if(k==='t_sino'&&foc){pun.position.set(foc.x+.4,.25,foc.z-1.6);}
     /* dado encima del que juega: gira, golpe y número */
-    if(num)num.visible=false;if((k==='t_turno'||k==='t_dado')&&foc){const g=k==='t_dado'?t:-1;for(let j=0;j<(e.dados||(e.dos?2:1));j++){}if(g<.34){dado.visible=true;dado.position.set(foc.x,3.35+Math.sin(T*5)*.06,foc.z);dado.rotation.set(T*9,T*11,T*4);if(g>=0){P[w].g.position.y=.24+Math.sin(g/.34*1.57)*.75;P[w].arm(1,.15,2.1,.05);}}
+    if(num)num.visible=false;if((k==='t_turno'||k==='t_dado')&&foc){const g=k==='t_dado'?t:-1;if(g<.34){const d2=e.dos?.62:0;dado.visible=true;dado2.visible=!!e.dos;dado2.position.set(foc.x+d2,3.35+Math.sin(T*5+1)*.06,foc.z);dado2.rotation.set(T*11,T*8,T*5);dado.position.set(foc.x-d2,3.35+Math.sin(T*5)*.06,foc.z);dado.rotation.set(T*9,T*11,T*4);if(g>=0){P[w].g.position.y=.24+Math.sin(g/.34*1.57)*.75;P[w].arm(1,.15,2.1,.05);}}
       else{if(!dado.hit){dado.hit=1;SFX.play('bonk',.8);SFX.play('ok',.8);burst(foc.x,3.4,foc.z,'#fff6e0',16,4.4,.13);rumble(120,.6);if(num){root.remove(num);num=null;}num=letrero(String(e.n),1.5,e.n>=6?'#ffc21e':'#ff3b30');root.add(num);P[w].anim=null;}}}
     if(num&&foc&&(k==='t_dado'&&dado.hit||k==='t_mueve'&&num)){num.visible=k!=='t_mueve'||t<e.cam.length*(e.vel||.36)+.2;if(k==='t_mueve'){const q=Math.max(0,e.cam.length-Math.floor(Math.max(0,t-.25)/(e.vel||.36)));if(num.q!==e.id+q&&!e.veh&&!e.atr){const v=num.visible;root.remove(num);num=letrero(String(Math.max(q,0)||''),1.2,'#ff3b30');num.q=e.id+q;num.visible=v&&q>0;root.add(num);}if(e.veh||e.atr)num.visible=false;}num.position.set(foc.x,foc.y+2.75+(k==='t_dado'?Math.exp(-(t-.34)*6)*.8:0),foc.z);num.rotation.y=Math.sin(T*2.4)*.2;}
     /* lo que queda entre la cámara y el que juega se hunde un rato */
@@ -109,7 +109,7 @@ const TAB=(()=>{
     const s={modo,ro:0,rt:NR,pos:[0,0,0,0,0],pl:PU?[5,5,5,5,5]:[0,0,0,0,0],it:['','','','',''],v:PU?9:10,mit:[0,0,0,0,0],dob:[0,0,0,0,0]},st={per:[0,0,0,0,0],pe:[0,0,0,0,0],sop:[0,0,0,0,0],sue:[0,0,0,0,0]},cp=()=>JSON.parse(JSON.stringify(s));const vistas=new Set();let usados=[],evs=[],meta=-1,fr=0;
     const bot=i=>NET.quien(i)===null,da=(i,n)=>{const a=s.pl[i];s.pl[i]=Math.max(0,a+n);if(n<0)st.per[i]+=a-s.pl[i];return s.pl[i]-a;};
     const camino=(de,n,at)=>{const L=[];let q=de;while(n-->0){const c=m.n[q].s;if(!c.length)break;q=c.length>1&&at?c[1]:c[0];L.push(q);}return L;},atras=(de,n)=>{const L=[];let q=de;while(n-->0&&q!==0){q=m.n[q].a;L.push(q);}return L;};
-    const orden0=()=>orden(s,m);
+    const orden0=()=>orden(s,m);/* bolsa de dados: salen los seis números en desorden y se vuelve a llenar, así nadie junta puros unos */const bolsa=[[],[],[],[],[]],tira=i=>{const B=bolsa[i];if(!B.length)B.push(...ap.mezcla([1,2,3,4,5,6]));return B.pop();};
     /* mueve a uno por una lista de casillas, cobrando lo que cruza */
     async function anda(i,L,x={}){if(!L.length)return;const s0=cp();s.pos[i]=L[L.length-1];const pasa=!x.atr&&PU&&L.includes(0);await E({tipo:'t_mueve',who:i,s0,s:cp(),cam:L,min:L.length*.36+.55,...x});if(pasa){const d=da(i,5);await E({tipo:'t_efecto',who:i,s:cp(),txt:'Pasó por la salida: +'+d,bien:1,min:1.1});}
       if(!x.atr&&L.includes(s.v)){st.pe[i]++;if(PU){const d=da(i,-2);if(d)await E({tipo:'t_efecto',who:i,s:cp(),txt:'Peaje a Vector: '+d,mal:1,mon:[i,-1,2],min:1.5});}else{await E({tipo:'t_efecto',who:i,s:cp(),txt:'¡Vector te frena!',mal:1,min:1.1});const b=atras(s.pos[i],1);await anda(i,b,{atr:1});}}
@@ -129,7 +129,7 @@ const TAB=(()=>{
     async function turno(i){const it=s.it[i],us=it&&it!=='escudo',ops=['¡Tirar!'];if(us){const o=orden0(),g=nom(o[0]===i?o[1]:o[0]);ops.push({doble:'Doble dado: tira dos',robo:PU?'Quítale 3 a '+g:'Atrasa 2 a '+g,cambio:'Cambia sitio con '+g}[it]);}let r=await pide({tipo:'t_turno',who:i,s:cp()},[i],ops,14,()=>us&&R()<.7?1:0,bot(i)?700:0);let dos=0;
       if(r[i]===1&&us){s.it[i]='';const o=orden0(),g=o[0]===i?o[1]:o[0];if(it==='doble')dos=1;if(it==='robo'){if(PU){const d=-da(g,-3);da(i,d);await E({tipo:'t_efecto',who:i,s:cp(),txt:'Le quitó '+d+' a '+nom(g),bien:1,mon:[g,i,d],min:1.7});}else{await E({tipo:'t_efecto',who:g,s:cp(),txt:nom(i)+' te jaló: retrocede 2',mal:1,min:1.4});await anda(g,atras(s.pos[g],2),{atr:1});}}
         if(it==='cambio'&&s.pos[g]!==s.pos[i]){const s0=cp(),a=s.pos[i];s.pos[i]=s.pos[g];s.pos[g]=a;await E({tipo:'t_salto',who:i,qs:[i,g],s0,s:cp(),txt:'¡Cambiazo con '+nom(g)+'!',min:1.9});}}
-      let n=1+ri(6)+(dos?1+ri(6):0);if(s.mit[i]){s.mit[i]=0;n=Math.ceil(n/2);}{const c0=camino(s.pos[i],n),fk=[s.pos[i],...c0.slice(0,-1)].some(q=>m.n[q].fork);await E({tipo:'t_dado',who:i,n,dos,s:cp(),min:fk?1.15:1.6,rut:fk?[]:c0});}
+      let n=tira(i)+(dos?tira(i):0);if(s.mit[i]){s.mit[i]=0;n=Math.ceil(n/2);}{const c0=camino(s.pos[i],n),fk=[s.pos[i],...c0.slice(0,-1)].some(q=>m.n[q].fork);await E({tipo:'t_dado',who:i,n,dos,s:cp(),min:fk?1.15:1.6,rut:fk?[]:c0});}
       /* si en el camino hay un atajo, elige antes de salir */
       let at=0;const L=camino(s.pos[i],n),f=[s.pos[i],...L.slice(0,-1)].find(q=>m.n[q].fork);if(f!==undefined){r=await pide({tipo:'t_turno',who:i,s:cp(),bif:1,rut:L,rut2:camino(s.pos[i],n,1)},[i],['Largo: '+cai(L),'Atajo: '+cai(camino(s.pos[i],n,1))],12,()=>R()<.5?1:0,bot(i)?600:0);at=r[i]===1;}
       await anda(i,camino(s.pos[i],n,at));await cae(i);if(meta<0&&modo==='carrera'&&s.pos[i]===m.N-1)meta=i;}

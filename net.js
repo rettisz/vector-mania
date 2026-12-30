@@ -1,7 +1,7 @@
 /* EN LÍNEA. El que inicia la fiesta manda: corre las reglas y los bots. Los demás predicen lo suyo al instante y se corrigen con lo que él envía.
    PeerJS solo presenta a los navegadores con el código; después hablan directo entre ellos. */
 const NET=(()=>{
-  const VER=7,PRE='vectormania-',ABC='ACEFHKLMPRTXY',FIJO={P:1,tr:1,ob:1,c:1,fx:1};
+  const VER=9,PRE='vectormania-',ABC='ACEFHKLMPRTXY',FIJO={P:1,tr:1,ob:1,c:1,fx:1};
   let peer=null,yo='h',jefe=null,gente=[],conns=new Map(),n=0,todos=null,wk=null,latido=0;
   let last={},base={},sello={},hist=[],seq=0,mand=[],env=0,ajenos=[],pend=[],pred={},err=[],esperaT=0;
   const N={role:null,code:'',get on(){return !!N.role;},get gente(){return gente;},get yo(){return yo;},ms:0};
@@ -60,7 +60,7 @@ const NET=(()=>{
     if(m.t==='p'){manda(jefe.c,{t:'o',a:m.a});return;}
     if(m.t==='sala'&&Array.isArray(m.g)){gente=m.g.filter(g=>g&&g.who>=0&&g.who<5);sin=new Set((m.s||[]).filter(i=>i>=0&&i<5));pinta();}
     if(m.t==='prep'&&VM.games[m.g])prepara(m);if(m.t==='ya'&&m.n===n&&todos)arranca();
-    if(m.t==='s'&&m.n===n)llega(m);if(m.t==='hub'){COPA.para();cortina(hub);}if(m.t==='copa'&&m.d){COPA.on=true;(m.d.s?TAB.carga():COPA.carga()).then(()=>{if(N.role)COPA.etapa(m.d);});}if(m.t==='pasa')COPA.pasa(m.d);if(m.t==='tut'&&m.n===n)COPA.tutorial(cur,visto,'t'+n);if(m.t==='chau')salir('Se acabó la fiesta: el anfitrión se fue.');
+    if(m.t==='s'&&m.n===n)llega(m);if(m.t==='hub'){COPA.para();cortina(hub);}if(m.t==='copa'&&m.d){COPA.on=true;(m.d.s?m.d.s.modo==='cerro'?CERRO.carga():TAB.carga():COPA.carga()).then(()=>{if(N.role)COPA.etapa(m.d);});}if(m.t==='pasa')COPA.pasa(m.d);if(m.t==='tut'&&m.n===n)COPA.tutorial(cur,visto,'t'+n);if(m.t==='chau')salir('Se acabó la fiesta: el anfitrión se fue.');
   }
   /* ---- copa: etapas y votos para seguir ---- */
   let votos=null;Object.defineProperty(N,'varios',{get:()=>gente.length>1});
@@ -84,7 +84,7 @@ const NET=(()=>{
   const probados=new Set();N.jugar=(k,x={})=>{if(N.role!=='host')return;const pr=!x.rap&&!self.PRISA&&!VM.games[k].sinPrac&&!probados.has(k)?1:0;probados.add(k);const m={t:'prep',g:k,seed:Math.random()*1e9|0,P:cfg.P[k],n:n+1,pr,...x};atodos(m);prepara(m);};
   N.deVerdad=()=>{if(N.role==='host'&&VM.prac){VM.prac=false;N.jugar(cur,{rap:1});}};
   async function prepara(m){n=m.n;await new Promise(f=>cortina(f));if(n!==m.n||!N.role)return;todos=m;last={};base={};hist=[];seq=0;mand=[];ajenos=[];pend=[];pred={};err=[];for(const c of conns.values()){c.q=[];c.ack=0;c.cur={...Sims.NIL};}
-    $('fell').hidden=true;load(m.g);state='pre';COPA.cargando('');TELON.hasta(Promise.all([V.lista,RIG.wait]));await Promise.all([V.lista,RIG.wait]);if(n!==m.n||!N.role)return;
+    $('fell').hidden=true;DUO.pon(m.g,m.duo);load(m.g);state='pre';COPA.cargando('');TELON.hasta(Promise.all([V.lista,RIG.wait]));await Promise.all([V.lista,RIG.wait]);if(n!==m.n||!N.role)return;
     if(N.role==='guest')manda(jefe.c,{t:'listo',n});else{esperaT=Date.now()+15000;N.yo_listo=n;revisa();setTimeout(revisa,15100);}}
   function revisa(){if(N.role!=='host'||!todos||N.yo_listo!==n||todos.n!==n||todos.ya)return;if(Date.now()<esperaT&&[...conns.values()].some(c=>c.listo!==n))return;todos.ya=true;if(todos.rap){todos.va=true;atodos({t:'ya',n});arranca();return;}atodos({t:'tut',n});COPA.tutorial(cur,visto,'t'+n);}
   function visto(){if(N.role==='guest')manda(jefe.c,{t:'visto',n});else{N.yo_visto=n;const x=n;setTimeout(()=>{if(n===x&&N.role==='host'&&todos&&!todos.va){for(const c of conns.values())c.visto=n;vistos();}},8000);vistos();}}
@@ -104,7 +104,7 @@ const NET=(()=>{
   /* ---- invitado ---- */
   const DEMIS={cut:1,dash:1,jump:1,key:1,ok:1,plate:1,wrong:1,cry:1,hit:1,miss:1},grupo=k=>k==='miss'?'hit':k;
   const suena=f=>{conSfx(f.k,()=>V.fx(f,w));SFX.ev(f);if(f.k==='out'&&mine(f.i)&&V.fell){$('fT').textContent=V.fell(w.r[f.i]);$('fell').hidden=false;}};
-  N.paso=(q0,D)=>{const q={x:q0.x,y:q0.y,a:q0.a,b:q0.b,aP:q0.aP,bP:q0.bP,pose:q0.pose,ax:q0.ax,ay:q0.ay,as:q0.as};seq++;hist.push({s:seq,q});if(hist.length>400)hist.shift();
+  N.paso=(q0,D)=>{if(DUO.mira){G.step(w,ajenos,D);return;}const q={x:q0.x,y:q0.y,a:q0.a,b:q0.b,aP:q0.aP,bP:q0.bP,pose:q0.pose,ax:q0.ax,ay:q0.ay,as:q0.as};seq++;hist.push({s:seq,q});if(hist.length>400)hist.shift();
     const c=corto(q),u=mand[mand.length-1];if(u&&!(c[2]&12)&&c[3]<0&&S(u.slice(1))===S(c))u[0]++;else mand.push([1,...c]);
     G.step(w,ajenos.map((o,i)=>mine(i)?q:o),D);const t=performance.now();for(const f of w.fx)if(mine(f.i)&&DEMIS[f.k]&&(f.k!=='hit'||cur==='pajaros')){pred[grupo(f.k)]=t;suena(f);}};
   let desde=1;N.manda=dt=>{env+=dt;if(env<.03||!mand.length)return;env=0;manda(jefe.c,{t:'in',n,s:desde,q:mand});desde=seq+1;mand=[];};N.cero=()=>{desde=1;env=0;};

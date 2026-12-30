@@ -85,7 +85,7 @@ X3.demo.pesca=[{ini:w=>{w.c[0]={w:1,k:0};},q:(w,o)=>({aP:o.st==='pica'&&o.t>.25}
 
 /* ===== Aplausómetro ===== */
 VM.games.ritmo=(()=>{let P,ring,vec,agu,pool,met,luz=0,ang=1.2;const V=3.1,Y=3.95,PO=[[[-.5,1.75],[.5,1.75]],[[-.75,1.1],[-.35,1.3]],[[-.3,.5],[.3,.5]],[[.35,1.3],[.75,1.1]]];
-  return{name:'Aplausómetro',desc:'Vector baila y tú le sigues el paso: aprieta cada botón justo cuando pasa por el aro.',ctl:{pose:true,names:['△','□','✕','○'],poseL:'Seguir el paso'},formas:1,
+  return{name:'Aplausómetro',desc:'Vector baila y tú le sigues el paso: aprieta cada botón justo cuando pasa por el aro.',ctl:{pose:true,names:['△','□','✕','○'],poseL:'Bailar'},formas:1,
     build(root){P=cast(root);ring=ringMesh();root.add(ring);vec=vecG(root,1.35);this.arma=async()=>{const[e,c,o,f]=await kits('teatro','teatro_cosas','objetos','formas');for(const k of['Escenario','Telon','Focos_Piso'])pon(root,e[k]);for(const x of[-3.5,-1.75,0,1.75,3.5]){pon(root,e.Trampa_Izq,x-.65,0,1.6);pon(root,e.Trampa_Der,x+.65,0,1.6);}
         for(const s of[-1,1])pon(root,c.Parlante,s*6.6,0,-2.6,-s*.35,1.4);pon(root,o.Aplausometro,4.1,.3,-2.4,-.25,1.05);agu=pon(root,o.Aplausometro_Aguja,4.02,1.52,-2.02,-.25,.95);agu.rotation.order='YXZ';
         const t=new THREE.Group();root.add(t);box(t,'#3a2015',0,Y,-1.35,9.4,1.12,.14).fijo=true;box(t,'#efe0b4',0,Y,-1.3,9.1,.86,.14).fijo=true;t.children.forEach(m=>m.fijo=true);met=mesh(root,new THREE.TorusGeometry(.48,.075,6,18),flat('#c8261c'),-3.2,Y,-1.1);met.fijo=true;
@@ -106,7 +106,7 @@ function P2(w,o){const e=w.c[o.n];return{pose:e&&w.time>=e.t-.01?e.v:-1};}
 
 /* ===== Pasa el pasaje ===== */
 VM.games.pasaje=(()=>{let P,ring,cob,mo=[],ca,glo;const X=i=>XR(i)*1.05,B=Sims.pasaje;
-  return{name:'Pasa el pasaje',desc:'La plata va de mano en mano. Cuando te llegue, aprieta el botón que sale y pásala antes de que se caiga.',ctl:{pose:true,names:['△','□','✕','○'],poseL:'Pasar la plata'},formas:1,engine:1,
+  return{name:'Pasa el pasaje',desc:'La plata va de mano en mano. Cuando te llegue, aprieta el botón que sale y pásala antes de que se caiga.',ctl:{pose:true,names:['△','□','✕','○'],poseL:'Pasar'},formas:1,engine:1,
     build(root){P=cast(root);ring=ringMesh();root.add(ring);this.arma=async()=>{const[c,k,f,t,o,co]=await Promise.all([kit('combi'),kit('formas'),kit('fiesta'),kit('tablero'),kit('edificios'),kit('vector_conductor')]);for(const n in c)if(!/Techo|Vidrios|Frente|Base|Timon|Pared|Barand/.test(n))pon(root,c[n],0,0,n==='Asientos'?-1.6:0);box(root,'#4a4443',0,-.1,-.6,6.4,.2,6.4).fijo=true;for(const s of[-1,1])box(root,'#d9cba6',s*3.15,.45,-.9,.14,1.1,5.6).fijo=true;for(const s of[-1,1])box(root,'#b8322b',s*3.15,1.02,-.9,.18,.12,5.6).fijo=true;pon(root,co.Vector_Conductor,-1.35,0,-2.6,0,1);
         for(let i=-3;i<=3;i++){pon(root,o['Edificio_'+(1+(i+9)%6)],i*7.6,-.6,-13);}piso(root,await texa('asfalto'),0,-.6,0,90,60,5);
         mo=[0,1,2].map(j=>{const g=new THREE.Group();root.add(g);pon(g,j===1?t.Moneda_Vector:f.Moneda,0,j===1?-.2:0,0,0,j===1?.6:1.25);g.visible=false;return g;});ca=P.map(()=>CARA4.map(n=>{const g=new THREE.Group();root.add(g);brilla(pon(g,k['Caramelo_'+n]));conTecla(g,CARA4.indexOf(n),1.15);g.visible=false;return g;}));glo=P.map(()=>{const g=new THREE.Group();root.add(g);g.a=mesh(g,new THREE.TorusGeometry(.4,.05,5,20),flat('#1d100a'),0,0,-.1);g.b=mesh(g,new THREE.RingGeometry(.3,.44,24,1,0,6.283),flat('#22b04b'),0,0,-.05);g.traverse(m=>m.fijo=true);return g;});};},
@@ -220,7 +220,7 @@ X3.ficha.impostor=['objetos','Cae_Cofre',1.25,0,-.2];X3.demo.impostor=[{},{ini:(
 
 /* ===== Todos contra Vector ===== */
 VM.games.gigante=(()=>{let P,ring,vec,pool=[],car,tir=[],som=[],cat,bra,cor,esc=[],gol=0;const K=['Tomate','Anticucho','Pelota_Trapo'],S=Sims.gigante;
-  return{name:'Todos contra Vector',desc:'Un Vector gigante pisa la Plaza de Armas. Recoge algo, tíraselo y cuidado con la sombra de su zapato.',ctl:{move:'Correr',a:'Lanzar o esquivar'},sky:'#a9bccb',
+  return{name:'Todos contra Vector',desc:'Un Vector gigante pisa la Plaza de Armas. Recoge algo, tíraselo y cuidado con la sombra de su zapato.',ctl:{move:'Correr',a:'Lanzar'},sky:'#a9bccb',
     build(root){P=cast(root);ring=ringMesh();root.add(ring);vec=vecG(root,4.6);this.arma=async()=>{const[e,c,f]=await kits('armas','armas_props','fiesta');for(const x of[-24,0,24])for(const z of[-24,0,24])pon(root,e.Piso_Plaza,x,0,z-2);pon(root,e.Catedral,0,0,-19);pon(root,e.Palacio,-15.6,0,-14,.75);pon(root,e.Balcones,15.6,0,-14,-.75);for(const x of[-9.4,9.4]){pon(root,e.Farola,x,0,-6);pon(root,e.Palmera,x*1.12,0,-3);pon(root,e.Banca,x,0,0,x>0?-1.57:1.57);pon(root,e.Palmera,x*1.05,0,4.4,1);}
         cat=pon(root,c.Catapulta_Base,S.CAT.x,0,S.CAT.z,Math.PI/2,1);bra=new THREE.Group();root.add(bra);pon(bra,c.Catapulta_Brazo,0,0,0,Math.PI/2);bra.position.set(S.CAT.x,1.4,S.CAT.z);pool=K.map(n=>Array.from({length:7},()=>pon(root,c[n],0,0,0,0,n==='Anticucho'?2.6:1.7)));car=P.map(()=>K.map(n=>pon(root,c[n],0,0,0,0,1.9)));tir=Array.from({length:8},()=>{const g=new THREE.Group();root.add(g);g.k=[...K.map(n=>pon(g,c[n],0,0,0,0,2.2)),pon(g,c.Escombro_2,0,-.4,0,0,1.7)];return g;});
         som=Array.from({length:5},()=>pon(root,c.Sombra_Pisoton,0,.05,0));cor=pon(vec.body,c.Corona_Gigante);vec.gorro=[cor,1.86,.62];esc=[1,2,3].map(n=>pon(root,c['Escombro_'+n],0,-5,0));};},

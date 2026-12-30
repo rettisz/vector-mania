@@ -132,7 +132,7 @@ VM.games.formas=(()=>{
 VM.games.cohete=(()=>{
   let P,ring,rk,hot,beep=0,fw=[],fq=0;const NEON=['#ff5a4d','#f7dc85','#6fe08a','#7fb7ff','#e58aff'];
   return {name:'Cohete caliente',desc:'Es Año Nuevo y la mecha está prendida. Lánzale el cohete a otro antes de que explote. Sin cohete, el mismo botón sirve para esquivar.',
-    ctl:{move:'Correr',a:'Lanzar o esquivar'},sky:'#141a33',lum:1.35,
+    ctl:{move:'Correr',a:'Lanzar'},sky:'#141a33',lum:1.35,
     build(root){
       box(root,'#46464c',0,-.1,0,60,.2,10.4);for(const z of[-6.4,6.4])box(root,'#6d6a68',0,-.02,z,60,.24,2.6);for(let i=-8;i<=8;i++)box(root,flat('#8d8a72'),i*3.4,.02,0,1.5,.01,.14);
       for(let i=-6;i<=6;i++){const k=hash(i+210),h=4.4+Math.floor(k*3)*1.7;box(root,COL[(k*59|0)%7],i*4.7,h/2,-10,4.6,h,4);for(const x of[-1.1,1.1])for(const y of[1.7,4.1])if(y<h-.6)box(root,hash(i*9+x*3+y)>.35?flat('#ffd98a',{fog:false}):'#2b2f3d',i*4.7+x,y,-7.96,1,1.1,.08);}

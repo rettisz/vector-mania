@@ -375,12 +375,12 @@ const VOZ_L={"bienvenida_1":["¡Buenas noches, Perú! ¿Me escuchan al fondo? Pe
 "pared_evitan_2":["Ganaron los que malograron. Un orgullo para la construcción.","ok"],
 "pared_evitan_3":["Tienen más pintura encima que la pared. Enmárquenlos.","ja"]};
 
-/* LA VOZ DE VECTOR. Una línea suena si su texto está en la lista y hay audio; si no, salen los pitidos de siempre.
+/* LA VOZ DE VECTOR. Una línea suena si su texto está en la lista y hay audio; si no, salen pitidos de RPG que actúan la frase.
    cfg.habla: mucho (casi todo hablado), justo (se turna con los pitidos) o nada (solo pitidos). */
 const VOZ=(()=>{
   const VER='a062799abacc';/* cambia con cada paquete nuevo: así se vuelve a bajar */
   const T={};for(const k in VOZ_L)T[VOZ_L[k][0]]=k;
-  let pk=null,idx=null,ult=false,src=null,an=null,sal=null,fin=0,dat=null,turno=0;const usadas=new Set(),buf=new Map(),R=Math.random,uno=L=>L[R()*L.length|0];
+  let pk=null,idx=null,pl=false,ult=false,src=null,an=null,sal=null,fin=0,dat=null,turno=0;const usadas=new Set(),buf=new Map(),R=Math.random,uno=L=>L[R()*L.length|0];
   const DB=f=>new Promise((s,n)=>{try{const q=indexedDB.open('vmvoz',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onerror=()=>n(q.error);q.onsuccess=()=>{const t=q.result.transaction('p','readwrite'),r=f(t.objectStore('p'));t.oncomplete=()=>s(r&&r.result);t.onerror=()=>n(t.error);};}catch(e){n(e);}});
   /* paquete: 'VMV1', largo del índice, índice en JSON y los audios pegados */
   function abre(b){const d=new DataView(b);if(b.byteLength<12||d.getUint32(0)!==0x564d5631)throw Error('formato');const n=d.getUint32(4),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n)));if(!h.i||typeof h.v!=='string')throw Error('formato');for(const k in h.i)h.i[k]=[8+n+h.i[k][0],h.i[k][1]];pk=b;idx=h;buf.clear();estado();}
@@ -389,14 +389,30 @@ const VOZ=(()=>{
   /* si no está guardada, o hay una más nueva, se baja sola después de que cargue el menú */
   let mano=false;async function sola(){try{mano=!!(await DB(s=>s.get('mano')));const b=await DB(s=>s.get('pack'));if(b&&!pk)abre(b);}catch{}
     if(idx&&(mano||idx.v===VER))return;await new Promise(r=>setTimeout(r,self.noPre?0:2500));while(playing())await new Promise(r=>setTimeout(r,1500));if(mano)return;
-    try{const b=await(new Blob(await Promise.all([1,2,3,4].map(async i=>{const r=await fetch('assets/voces'+i+'.vmv?v='+VER);if(!r.ok)throw 0;return r.arrayBuffer();})))).arrayBuffer();if(mano)return;abre(b);guarda(b);}catch{}}
+    try{const b=await(new Blob(await Promise.all([1,2,3,4].map(async i=>{let r=await fetch('assets/voces'+i+'.vmv?v='+VER).catch(()=>null);if(r&&r.ok)return r.arrayBuffer();/* en el artifact van en base64 */r=await fetch('assets/voces'+i+'.json');if(!r.ok)throw 0;const s=atob((await r.json()).b),u=new Uint8Array(s.length);for(let j=0;j<s.length;j++)u[j]=s.charCodeAt(j);return u.buffer;})))).arrayBuffer();if(mano)return;abre(b);guarda(b);}catch{}}
   sola();
   const hay=k=>!!(idx&&idx.i[k]);
   const deco=k=>{if(!buf.has(k)){if(buf.size>40)buf.delete(buf.keys().next().value);const[o,n]=idx.i[k];buf.set(k,new Promise((s,f)=>ac.decodeAudioData(pk.slice(o,o+n),s,f)).catch(()=>null));}return buf.get(k);};
-  function calla(){turno++;if(src){try{src.stop();}catch{}src=null;}fin=0;}
+  /* ---- pitidos de RPG: cuando la línea no va hablada. Un pitido por sílaba; el tono y la velocidad actúan la frase.
+     tono base (Hz), letras por segundo, cuánto sube y baja, forma de onda, largo del pitido */
+  const ANIMO={normal:[205,36,.16,'square',.05],grita:[275,43,.24,'square',.055],risa:[290,41,.32,'square',.045],susurro:[118,27,.07,'triangle',.075],sospecha:[150,29,.12,'square',.06],pena:[175,25,.1,'triangle',.085]};
+  let bips=[],bg=null;const finBip=()=>{for(const o of bips)try{o.stop();}catch{}bips=[];if(bg){try{bg.disconnect();}catch{}bg=null;}};
+  const animo=(txt,g)=>{const tp=(COPA.tono()||{}).tipo||'';return state==='copa'&&/sino|oido|secreto|pacto|sopl|voto|urna/.test(tp)?'susurro':g==='ay'?'pena':g==='ja'?'risa':/^¡|!$/.test(txt)?'grita':g==='pre'||/…/.test(txt)?'sospecha':'normal';};
+  function plan(txt,g){const an=animo(txt,g),[b0,cps,va,on,la]=ANIMO[an],L=[];let t=0,ini=0;const F=txt.match(/[^.!?…]+[.!?…]*["”]?\s*/g)||[txt];
+    for(const f of F){const pr=/\?/.test(f),ex=/!/.test(f),pu=/…/.test(f),b=b0*(ex&&an!=='grita'&&an!=='susurro'?1.18:1)*(ini?.97:1),v=cps*(ex?1.12:pu?.82:1),S=[...f.matchAll(/[aeiouáéíóúü]+|\d/gi)],n=S.length;let k=0,sig=S[0];
+      for(let i=0;i<f.length;i++){if(sig&&i===sig.index){const q=n>1?k/(n-1):1,c=sig[0],vo={i:.9,e:.5,a:0,o:-.45,u:-.8}[c[0].normalize('NFD')[0].toLowerCase()]??0,ac=/[áéíóú]/i.test(c),fi=q>.6?(q-.6)/.4:0;
+          let h=b*(1+va*(vo*.55+Math.sin(k*1.9+ini)*.45)+(ac?.16:0));h*=pr?1+.5*fi:pu?1-.25*fi:ex?1+.12*Math.sin(q*3.14):1-.14*fi;if(an==='risa'&&/ja|je/i.test(f))h=b*(1.35-.09*(k%5));L.push([t,h,la*(ac||k===n-1?1.5:1),on,pr?1.12:an==='pena'?.82:.94]);sig=S[++k];}
+        t+=/[,;:]/.test(f[i])?.13:1/v;}
+      t+=pu?.26:.15;ini++;}return{an,L,D:Math.max(.3,t-.15)};}
+  /* si uno apura la línea, los pitidos paran con ella */
+  let enlaza=()=>{enlaza=()=>{};const t0=COPA.toca;COPA.toca=(...a)=>{finBip();return t0(...a);};};
+  function bip(txt){enlaza();finBip();if(cfg.mute||!ac||ac.state!=='running'||self.noDraw)return 0;const e=COPA.tono(),l=state!=='run'&&e&&[...(e.L||[]),...(e.L2||[])].find(l=>l[0]===txt),g=l?l[1]:'ok',{an,L,D}=plan(txt,g),t0=ac.currentTime+.02,v=(an==='susurro'||an==='pena'?.16:an==='grita'||an==='risa'?.075:.065)*(l?1:.7);bg=ac.createGain();bg.gain.value=1;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=an==='susurro'?900:2600;bg.connect(lp).connect(ac.sal);
+    for(const[t,h,d,on,k]of L){const o=ac.createOscillator(),q=ac.createGain(),a=t0+t;o.type=on;o.frequency.setValueAtTime(h,a);o.frequency.exponentialRampToValueAtTime(h*k,a+d);q.gain.setValueAtTime(0,a);q.gain.linearRampToValueAtTime(v,a+.004);q.gain.setValueAtTime(v,a+d*.6);q.gain.linearRampToValueAtTime(0,a+d);o.connect(q).connect(bg);o.start(a);o.stop(a+d+.01);bips.push(o);}
+    if(g==='ja'){const s=SFX.play('risa',.7,1.15,0,D);if(s)bips.push(s);}return D;}
+  function calla(){finBip();turno++;if(src){try{src.stop();}catch{}src=null;}fin=0;}
   /* devuelve cuánto dura, o 0 si esta línea va con pitidos */
   const estima=k=>idx.i[k][1]/8000;
-  function dice(txt){calla();const k=T[txt];if(k)usadas.add(k);if(!k||!hay(k)||cfg.habla==='nada'||cfg.mute||!ac||ac.state!=='running'||self.noDraw){ult=false;return 0;}ult=true;const yo=turno;fin=ac.currentTime+estima(k)+.1;
+  function dice(txt){calla();const k=T[txt];if(k)usadas.add(k);if(!k||!hay(k)||cfg.habla==='nada'||cfg.mute||!ac||ac.state!=='running'||self.noDraw){ult=false;return bip(txt);}ult=true;const yo=turno;fin=ac.currentTime+estima(k)+.1;
     deco(k).then(b=>{if(!b||yo!==turno)return;if(!sal){sal=ac.createGain();sal.gain.value=1.25;an=ac.createAnalyser();an.fftSize=512;dat=new Uint8Array(512);sal.connect(an);sal.connect(ac.sal);}src=ac.createBufferSource();src.buffer=b;src.connect(sal);src.start();fin=ac.currentTime+b.duration;src.onended=()=>{if(yo===turno){src=null;fin=0;}};});return estima(k);}
   const boca=()=>{if(!src||!an)return false;an.getByteTimeDomainData(dat);let m=0;for(let i=0;i<512;i+=4)m=Math.max(m,Math.abs(dat[i]-128));return m>9;};
   /* ---- qué frases con voz le tocan a cada momento ---- */
@@ -407,11 +423,13 @@ const VOZ=(()=>{
     sino:()=>empieza('sino'),sinoR:v=>[v.r==='No'?'sino_r_2':'sino_r_1'],reparte:()=>['sino_r_3'],cambia:()=>['sino_r_4'],ultimo:()=>['sino_r_4'],atras:()=>['sino_r_5'],cobro:()=>['sino_r_6'],mitad:()=>['sino_r_7'],premio:()=>['sino_r_8'],
     soplon:()=>['secreto_1'],pacto:()=>['secreto_2'],soploA:()=>['secreto_3'],soploC:()=>['secreto_4'],robo:()=>['robo_1'],multa:()=>['robo_2','robo_3'],regalo:()=>['robo_4'],guarda:()=>['robo_5','robo_6'],
     gorro:()=>['final_3'],fin:()=>['final_4','final_5'],campeon:()=>['final_2'],
-    burlaV:v=>cur==='box'||cur==='pared'?empieza(cur+'_'+q(v.x),'mini_'+q(v.x)):empieza('mini_'+q(v.x)),burlaOut:()=>['mini_7'],burlaMal:()=>['efecto_trampa_1','suelta_1'],
-    vox:()=>cur==='box'?empieza('box'):cur==='pared'?['pared_1','pared_2','pared_3']:empieza('mini'),p_box:()=>empieza('box_fin'),p_pared:()=>w&&w.gana===0?empieza('pared_pintan'):empieza('pared_evitan')};
+    burlaV:v=>cur==='box'||cur==='pared'?empieza(cur+'_'+q(v.x)):empieza('mini_'+q(v.x)).concat('mini_5'),burlaOut:()=>['mini_7'],burlaMal:()=>['efecto_trampa_1','suelta_1'],
+    vox:()=>cur==='pared'?(w.pc<60?['pared_1']:[]).concat(['pared_2','pared_3']):cur==='box'?['box_1']:[],p_box:()=>empieza('box_fin'),p_pared:()=>w&&w.gana===0?empieza('pared_pintan'):empieza('pared_evitan')};
   for(const n of['Radec','Keiri','Moncha','Celia','Rabo']){const m=n.toLowerCase();F['a'+n]=()=>empieza('saluda_'+m);F['G'+n]=()=>empieza('gana_'+m);F['P'+n]=()=>empieza('ultimo_'+m);F['X'+n]=()=>empieza('silencio_'+m,'celebra_x');}
   /* nunca repite en la misma noche; si ya no quedan, hablan las frases de siempre */
-  function pide(k,v={}){const f=F[k];if(!f)return'';const con=cfg.habla!=='nada'&&idx,p=!con?.35:cfg.habla==='mucho'?.92:ult?0:.62;if(R()>p)return'';const L=f(v).filter(x=>VOZ_L[x]&&!usadas.has(x)&&(!con||hay(x)));if(!L.length)return'';const x=uno(L);usadas.add(x);return VOZ_L[x][0];}
+  function pide(k,v={}){const f=F[k];if(!f)return'';const con=cfg.habla!=='nada'&&idx,p=!con?.35:cfg.habla==='mucho'?.92:ult||pl?0:.62;if(R()>p){pl=false;return'';}const L=f(v).filter(x=>VOZ_L[x]&&!usadas.has(x)&&(!con||hay(x)));if(!L.length){pl=false;return'';}const x=uno(L);usadas.add(x);pl=!!con;return VOZ_L[x][0];}
+  /* pide una de estas frases. imp: 0 burla suelta, 1 comentario, 2 momento clave. En lo necesario nunca van dos habladas seguidas */
+  function toma(L,imp=1){const con=cfg.habla!=='nada'&&!!idx,p=!con?[.12,.25,.7][imp]:cfg.habla==='mucho'?[.6,.85,1][imp]:pl?0:[.3,.6,1][imp];if(R()>=p&&p<1){pl=false;return'';}L=L.filter(x=>VOZ_L[x]&&!usadas.has(x)&&(!con||hay(x)));if(!L.length){pl=false;return'';}const x=uno(L);usadas.add(x);pl=con;return VOZ_L[x][0];}
   const di=DICE.di;DICE.di=(k,v)=>pide(k,v)||di(k,v);
   const t=k=>VOZ_L[k];DICE.L.abre.push([t('bienvenida_1'),t('bienvenida_2'),[t('bienvenida_7')[0],'ja']],[t('bienvenida_4'),t('bienvenida_6'),[t('bienvenida_3')[0],'pre']]);
   /* ---- ajustes ---- */
@@ -423,7 +441,8 @@ const VOZ=(()=>{
   const PZ=48*1024;
   async function sirve(c){c.on('data',async m=>{if(!m||m.t!=='voz?')return;if(!pk||m.v){c.send({t:'no'});return;}const b=pk,n=Math.ceil(b.byteLength/PZ);c.send({t:'va',n,z:b.byteLength});for(let i=0;i<n&&c.open;i++){while(c.open&&(c.dataChannel&&c.dataChannel.bufferedAmount>6e5||state==='run'))await new Promise(r=>setTimeout(r,state==='run'?400:25));if(c.open)c.send({t:'pz',i,b:b.slice(i*PZ,(i+1)*PZ)});}});}
   function recibe(c){let L=null,z=0,k=0;c.on('open',()=>c.send({t:'voz?',v:idx?idx.v:''}));c.on('data',m=>{if(!m)return;if(m.t==='no')return c.close();if(m.t==='va'&&m.z<4e7){z=m.z;L=Array(m.n);k=0;}if(m.t==='pz'&&L&&m.i>=0&&m.i<L.length&&!L[m.i]){L[m.i]=m.b;if(++k===L.length){new Blob(L).arrayBuffer().then(b=>{if(b.byteLength!==z)return;try{abre(b);guarda(b);aviso('Llegaron las voces de Vector.');}catch{}});L=null;c.close();}}});c.on('error',()=>{});}
-  return{dice,calla,boca,pide,sirve,recibe,abre,estado,get on(){return!!ac&&ac.currentTime<fin;},get lista(){return!!idx;},v:()=>idx&&idx.v,k:s=>T[s],
+  return{plan,finBip,bip,dice,calla,boca,pide,toma,sirve,recibe,abre,estado,get on(){return!!ac&&ac.currentTime<fin;},get lista(){return!!idx;},v:()=>idx&&idx.v,k:s=>T[s],
     juego(g){const k='juego_'+g;if(!VOZ_L[k])return'';const con=cfg.habla!=='nada'&&hay(k);if(R()>(con?cfg.habla==='mucho'?.95:.7:.35)||usadas.has(k))return'';usadas.add(k);return VOZ_L[k][0];},
     vaya(k){return cfg.habla!=='nada'&&hay(k)?VOZ_L[k][0]:'';},pre(L){if(idx&&ac&&cfg.habla!=='nada')for(const l of L||[]){const k=l&&T[l[0]];if(k&&hay(k))deco(k);}}};
 })();
+{const e0=SFX.ev;SFX.ev=f=>{e0(f);COPA.suceso&&COPA.suceso(f);};}

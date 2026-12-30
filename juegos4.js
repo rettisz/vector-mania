@@ -11,7 +11,7 @@ const fijo=m=>{m.traverse?m.traverse(q=>q.fijo=true):m.fijo=true;return m;};
 
 /* ===== Penales por turnos ===== */
 VM.games.penales=(()=>{let P,ring,vec,arco,gu=[],pel,mira,gl2=[],serp=[],ant=-1;const ZG=-5.2,S=Sims.penales;
-  return{name:'Penales',desc:'Por turnos: uno patea y otro tapa. Los demás distraen desde la tribuna.',ctl:{move:'Apuntar o tapar',a:'Patear o volar'},sky:'#9fb9c4',sinPrac:true,
+  return{name:'Penales',desc:'Por turnos: uno patea y otro tapa. Los demás distraen desde la tribuna.',ctl:{move:'Apuntar',a:'Patear'},sky:'#9fb9c4',sinPrac:true,
     build(root){P=cast(root);ring=ringMesh();root.add(ring);vec=vecG(root,1.3);arco=new THREE.Group();root.add(arco);this.arma=async()=>{const[e,c]=await kits('canchita','penales');pon(root,e.Losa,0,0,3.5);pon(root,e.Muro_Fondo,0,0,-9.6);pon(root,e.Malla_Fondo,0,2.9,-9.5);for(const s of[-1,1]){pon(root,e.Malla_Lado,s*10,0,3.5,Math.PI/2);pon(root,e.Graderia,s*8.4,0,-3.5,-s*Math.PI/2);pon(root,e.Poste_Luz,s*7.6,0,-8.8);}for(const x of[-24,0,24])pon(root,e.Casas_Fondo,x,0,-13);piso(root,await texa('vereda'),0,-.06,0,120,80,3.4,'#b9b4aa');
         pon(arco,c.Arco);pon(arco,c.Red,0,0,-.5);arco.position.z=ZG;gu=[c.Guante_Izq,c.Guante_Der].map(g=>{const q=new THREE.Group();root.add(q);pon(q,g,0,0,0,0,1.25);return q;});gl2=[-1,1].map(s=>{const q=new THREE.Group();root.add(q);const z=pon(q,c.Guante_Gigante);if(s>0)z.scale.x=-1;return q;});
         pel=new THREE.Group();root.add(pel);pon(pel,c.Pelota,0,0,0,0,1.35);
@@ -81,7 +81,7 @@ X3.sfx.frutas=(f,m,q,p)=>{if(f.k==='corta'){p('corte',m?.9:.25,1+.08*Math.min(5,
 
 /* ===== Bowling ===== */
 VM.games.bolos=(()=>{let P,ring,bola,pin=[],fl;const S=Sims.bolos,R=S.R;
-  return{name:'Bowling',desc:'Por turnos. Los que esperan son parte de los pinos y pueden esquivar.',ctl:{move:'Moverte y dar efecto',a:'Lanzar o saltar',axis:'x'},sky:'#2a1530',sinPrac:true,
+  return{name:'Bowling',desc:'Por turnos. Los que esperan son parte de los pinos y pueden esquivar.',ctl:{move:'Mover',a:'Lanzar',axis:'x'},sky:'#2a1530',sinPrac:true,
     build(root){P=cast(root);ring=ringMesh();root.add(ring);for(let i=-3;i<=3;i++)box(root,i%2?'#d9a765/madera':'#c99453/madera',i*.415,-.06,-1.4,.41,.12,17).fijo=true;for(const s of[-1,1]){box(root,'#3c4450/metal',s*1.72,-.14,-1.4,.44,.1,17).fijo=true;box(root,'#8a2f2a/tela',s*2.5,.02,-1.4,1.1,.2,17).fijo=true;for(let i=0;i<8;i++)box(root,['#ffc21e','#e8554a','#2fa39b'][i%3],s*3.9,1.1,-9+i*2.3,.3,2.4,2.1).fijo=true;}box(root,'#4a2a5c/tela',0,-.2,0,14,.1,26).fijo=true;box(root,'#6b1f2a/tela',0,3.2,-10.9,14,7,.3).fijo=true;for(let i=0;i<4;i++){const a=box(root,'#fff1a8',(i%2?.3:-.3)*(1+(i>>1)),.012,1.5-(i>>1)*.6,.12,.02,.4);a.fijo=true;}
       bola=new THREE.Group();root.add(bola);sph(bola,'#c8261c',0,0,0,R.rb,12);sph(bola,'#1a1414',.1,.28,.16,.06,5);sph(bola,'#1a1414',-.08,.28,.18,.06,5);fijo(bola);
       const pr=[[.09,0],[.17,.16],[.18,.3],[.1,.55],[.075,.66],[.11,.78],[.08,.9],[0,.93]].map(([x,y])=>new THREE.Vector2(x,y)),ge=new THREE.LatheGeometry(pr,9);pin=Array.from({length:10},()=>{const g=new THREE.Group();root.add(g);mesh(g,ge,'#fbf6ea');cyl(g,'#d3261f',0,.62,0,.098,.07,9);g.scale.setScalar(1.15);return fijo(g);});
@@ -100,7 +100,7 @@ X3.sfx.bolos=(f,m,q,p)=>{if(f.k==='tiro')p('golpe',.8,.7);if(f.k==='pin')p('bonk
 /* ===== Tenis ===== */
 VM.games.tenis=(()=>{let P,ring,bola,som,vec,raq=[],ban=[],caeM;const S=Sims.tenis,R=S.R;
   const raqueta=(root,c)=>{const g=new THREE.Group();root.add(g);const t=mesh(g,new THREE.TorusGeometry(.26,.045,5,12),mat(c));t.position.y=.5;const r=mesh(g,new THREE.CircleGeometry(.24,10),flat('#fff6e0'));r.position.y=.5;r.material.side=THREE.DoubleSide;cyl(g,'#3a2015',0,.12,0,.04,.34,6);return fijo(g);};
-  return{name:'Tenis',desc:'Dos equipos. Pégale antes de que pique dos veces en tu lado.',ctl:{move:'Correr y dirigir',a:'Pegarle'},sky:'#9ed0ea',
+  return{name:'Tenis',desc:'Dos equipos. Pégale antes de que pique dos veces en tu lado.',ctl:{move:'Correr',a:'Pegar'},sky:'#9ed0ea',
     build(root){P=cast(root);ring=ringMesh();root.add(ring);vec=vecG(root,1);box(root,'#b8583a/tartan',0,-.1,0,15,.1,20).fijo=true;box(root,'#c96a48/tartan',0,-.05,0,8.4,.06,12.6).fijo=true;for(const s of[-1,1]){box(root,'#ffffff',s*4.15,0,0,.1,.03,12.6).fijo=true;box(root,'#ffffff',0,0,s*6.25,8.4,.03,.1).fijo=true;box(root,'#ffffff',0,0,s*3.2,8.2,.03,.08).fijo=true;box(root,'#e8e4da',s*4.6,.5,0,.12,1.05,.12).fijo=true;}box(root,'#ffffff',0,0,0,.08,.03,6.4).fijo=true;box(root,'#ffffff',0,.93,0,9.2,.1,.05).fijo=true;for(let i=-11;i<=11;i++)box(root,'#2a2a30',i*.4,.45,0,.03,.9,.03).fijo=true;for(let j=0;j<4;j++)box(root,'#2a2a30',0,.14+j*.22,0,9.1,.025,.03).fijo=true;
       bola=new THREE.Group();root.add(bola);sph(bola,'#d8f03c',0,0,0,.17,8);fijo(bola);som=mesh(root,new THREE.CircleGeometry(.2,12),flat('#4a1f14'));som.rotation.x=-Math.PI/2;som.fijo=true;caeM=mesh(root,new THREE.RingGeometry(.36,.5,20),flat('#ffe14a'));caeM.rotation.x=-Math.PI/2;caeM.fijo=true;
       raq=[...CAST.map(([,c])=>raqueta(root,c)),raqueta(root,'#ffc21e')];ban=P.map(()=>{const m=mesh(root,new THREE.CircleGeometry(.52,18),flat('#fff'));m.rotation.x=-Math.PI/2;m.fijo=true;return m;});

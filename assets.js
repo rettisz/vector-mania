@@ -16,7 +16,7 @@ async function leeGLB(url,lum){
   const acc=i=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],K=T[a.componentType],off=o+(v.byteOffset||0)+(a.byteOffset||0);return new THREE.BufferAttribute(new K(b.slice(off,off+a.count*S[a.type]*K.BYTES_PER_ELEMENT)),S[a.type],!!a.normalized);};
   const tx=await Promise.all(j.images.map(i=>{const v=j.bufferViews[i.bufferView],s=o+(v.byteOffset||0);return texOf(new Blob([new Uint8Array(b,s,v.byteLength)],{type:i.mimeType}));}));
   const M=j.materials.map(m=>{const q=m.pbrMetallicRoughness.baseColorTexture;return snap(new THREE.MeshLambertMaterial({map:q?tx[j.textures[q.index].source]:null,color:new THREE.Color().setScalar(lum),side:THREE.DoubleSide,alphaTest:m.alphaMode==='MASK'?.5:0}));}),out={};
-  for(const d of j.nodes){if(d.mesh===undefined)continue;const g=new THREE.Group();for(const p of j.meshes[d.mesh].primitives){const e=new THREE.BufferGeometry();e.setAttribute('position',acc(p.attributes.POSITION));e.setAttribute('normal',acc(p.attributes.NORMAL));e.setAttribute('uv',acc(p.attributes.TEXCOORD_0));e.setIndex(acc(p.indices));g.add(new THREE.Mesh(e,M[p.material]));}out[d.name]=g;}
+  for(const d of j.nodes){if(d.mesh===undefined)continue;const g=new THREE.Group();for(const p of j.meshes[d.mesh].primitives){const e=new THREE.BufferGeometry();e.setAttribute('position',acc(p.attributes.POSITION));e.setAttribute('normal',acc(p.attributes.NORMAL));e.setAttribute('uv',acc(p.attributes.TEXCOORD_0));if(p.indices!==undefined)e.setIndex(acc(p.indices));g.add(new THREE.Mesh(e,M[p.material]));}out[d.name]=g;}
   return out;
 }
 /* baja una textura a píxeles gordos y pocos tonos, como en PS1 */
