@@ -183,7 +183,7 @@ const CERRO=(()=>{
   const m0=$('bMapa').onclick,g0=$('bGuia').onclick;$('bMapa').onclick=()=>root.visible?verMapa(!mapaOn):m0();$('bGuia').onclick=()=>root.visible?abreGuia($('guiaT').hidden):g0();
   addEventListener('keydown',e=>{if(!root.visible||state!=='copa'||$('tabB').hidden)return;if(e.code==='KeyM')verMapa(!mapaOn);if(e.code==='KeyC')abreGuia($('guiaT').hidden);});
   /* los carteles de casilla y los secretos también los dice Vector: si la etapa no trae voz ni línea propia, suenan sus pitidos */
-  const etapa0=COPA.etapa;COPA.etapa=d=>{etapa0(d);if(d.car&&!d.di&&!(d.L&&d.L.length))setTimeout(()=>{if(!VOZ.on&&state==='copa'&&COPA.tono()&&COPA.tono().id===d.id)VOZ.bip(d.car[1]);},220);};
+  const etapa0=COPA.etapa;COPA.etapa=d=>{etapa0(d);if(d.car&&!d.di&&!(d.L&&d.L.length))setTimeout(()=>{if(!VOZ.on&&state==='copa'&&COPA.tono()&&COPA.tono().id===d.id)VOZ.dice(d.car[1]);},220);};
   new MutationObserver(()=>{if(!$('sec').hidden&&!VOZ.on)VOZ.bip($('secT').textContent);}).observe($('sec'),{attributes:true,attributeFilter:['hidden']});
   return{root,carga,pone,draw,guion,listo:false,N,tipos,camino,atras};
 })();
