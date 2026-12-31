@@ -35,7 +35,7 @@ const NET=(()=>{
   function salir(msg){const r=N.role;N.role=null;COPA.para();votos=null;if(r==='host')atodos({t:'chau'});const p=peer;peer=null;jefe=null;conns.clear();gente=[];antes=null;sin.clear();if(wk){wk.terminate();wk=null;}setTimeout(()=>p&&p.destroy(),200);if(r){$('fell').hidden=true;hub();}if(msg)aviso(msg);}
   const vivo=()=>{clearInterval(latido);latido=setInterval(()=>{if(!N.role)return clearInterval(latido);const t=Date.now();if(N.role==='host'){for(const[id,c]of conns){manda(c.c,{t:'p',a:t});if(t-c.vio>12000)fuera(id);}}else if(jefe){if(t-jefe.vio>12000)salir('Se cortó la conexión con la fiesta.');}},2000);
     /* si alguien cambia de pestaña, la partida de los demás no se congela */
-    if(!wk)try{wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'])));wk.onmessage=()=>{if(document.hidden&&N.role){self.noDraw=true;frame(performance.now());self.noDraw=false;}};}catch{}};
+    if(!wk)try{wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'])));wk.onmessage=()=>{if(document.hidden&&N.role){self.noDraw=true;try{frame(performance.now());}catch{}finally{self.noDraw=false;}}};}catch{}};
   function fuera(id){const c=conns.get(id);if(!c)return;conns.delete(id);const g=gente.find(g=>g.id===id);if(preg&&g&&preg.q.delete(g.who)&&!preg.q.size)preg.fin();gente=gente.filter(g=>g.id!==id);try{c.c.close();}catch{}sala();revisa();}
 
   N.iniciar=()=>new Promise((ok,mal)=>{let k=0;const prueba=async()=>{const code=Array.from({length:4},()=>ABC[Math.random()*ABC.length|0]).join('');let p;try{p=await mejor({id:PRE+code});}catch(e){return mal(queja(e));}const to=setTimeout(()=>{p.destroy();mal(queja());},12000);
@@ -83,7 +83,7 @@ const NET=(()=>{
   /* la primera vez que sale cada juego se practica unos segundos: no cuenta. Los de turnos no lo necesitan */
   const probados=new Set();N.jugar=(k,x={})=>{if(N.role!=='host')return;const pr=!x.rap&&!self.PRISA&&!VM.games[k].sinPrac&&!probados.has(k)?1:0;probados.add(k);const m={t:'prep',g:k,seed:Math.random()*1e9|0,P:cfg.P[k],n:n+1,pr,...x};atodos(m);prepara(m);};
   N.deVerdad=()=>{if(N.role==='host'&&VM.prac){VM.prac=false;N.jugar(cur,{rap:1});}};
-  async function prepara(m){n=m.n;await new Promise(f=>cortina(f));if(n!==m.n||!N.role)return;todos=m;last={};base={};hist=[];seq=0;mand=[];ajenos=[];pend=[];pred={};err=[];for(const c of conns.values()){c.q=[];c.ack=0;c.cur={...Sims.NIL};}
+  async function prepara(m){n=m.n;await new Promise(f=>cortina(f));if(n!==m.n||!N.role)return;todos=m;antesDe=[];last={};base={};hist=[];seq=0;mand=[];ajenos=[];pend=[];pred={};err=[];for(const c of conns.values()){c.q=[];c.ack=0;c.cur={...Sims.NIL};}
     $('fell').hidden=true;DUO.pon(m.g,m.duo);load(m.g);state='pre';COPA.cargando('');TELON.hasta(Promise.all([V.lista,RIG.wait]));await Promise.all([V.lista,RIG.wait]);if(n!==m.n||!N.role)return;
     if(N.role==='guest')manda(jefe.c,{t:'listo',n});else{esperaT=Date.now()+15000;N.yo_listo=n;revisa();setTimeout(revisa,15100);}}
   function revisa(){if(N.role!=='host'||!todos||N.yo_listo!==n||todos.n!==n||todos.ya)return;if(Date.now()<esperaT&&[...conns.values()].some(c=>c.listo!==n))return;todos.ya=true;if(todos.rap){todos.va=true;atodos({t:'ya',n});arranca();return;}atodos({t:'tut',n});COPA.tutorial(cur,visto,'t'+n);}
@@ -91,7 +91,7 @@ const NET=(()=>{
   function vistos(){if(N.role!=='host'||!todos||todos.va||N.yo_visto!==n||[...conns.values()].some(c=>c.visto!==n))return;todos.va=true;atodos({t:'ya',n});arranca();}
   const arranca=()=>cortina(()=>{COPA.cierra();VM.prac=!!todos.pr;comienza(todos.seed,todos.P);});
   /* al crear el mundo, los dos lados parten de la misma foto */
-  N.mundo=()=>{last=foto(w);base=foto(w);sello={};for(const k in w)if(!(k in last)&&k!=='fx')sello[k]=w[k];ajenos=CAST.map(()=>({...Sims.NIL}));};
+  N.mundo=()=>{last=foto(w);base=foto(w);sello={};for(const k in w)if(!(k in last)&&k!=='fx')sello[k]=w[k];ajenos=CAST.map(()=>({...Sims.NIL}));if(N.role==='guest'){const L=antesDe;antesDe=[];for(const m of L)if(m.n===n)llega(m);}};
 
   /* ---- anfitrión ---- */
   N.quien=i=>{const g=gente.find(g=>g.who===i);return g?g.id:null;};
@@ -108,7 +108,10 @@ const NET=(()=>{
     const c=corto(q),u=mand[mand.length-1];if(u&&!(c[2]&12)&&c[3]<0&&S(u.slice(1))===S(c))u[0]++;else mand.push([1,...c]);
     G.step(w,ajenos.map((o,i)=>mine(i)?q:o),D);const t=performance.now();for(const f of w.fx)if(mine(f.i)&&DEMIS[f.k]&&(f.k!=='hit'||cur==='pajaros')){pred[grupo(f.k)]=t;suena(f);}};
   let desde=1;N.manda=dt=>{env+=dt;if(env<.03||!mand.length)return;env=0;manda(jefe.c,{t:'in',n,s:desde,q:mand});desde=seq+1;mand=[];};N.cero=()=>{desde=1;env=0;};
+  /* lo que llega antes de que este lado arranque se guarda y se aplica al empezar: antes se perdía y el invitado quedaba trabado */
+  let antesDe=[];
   function llega(m){
+    if(!base.r){antesDe.push(m);return;}
     aplica(base,m.d||{});const v=w,D=G.DT;const z=unpack(base);z.fx=[];for(const k in sello)z[k]=sello[k];if('rng'in base){const g=Sims.rng(0);g.s=base.rng;z.rng=g;}
     if(Array.isArray(m.q))ajenos=m.q.map(e=>({x:e[0],y:e[1],a:!!(e[2]&1),b:!!(e[2]&2),aP:false,bP:false,pose:-1,ax:e[4],ay:e[5],as:0}));
     hist=hist.filter(e=>e.s>m.k);if(state==='run'&&!z.over)for(const e of hist){if(z.over)break;const o=z.over;G.step(z,ajenos.map((a,i)=>mine(i)?e.q:a),D);if(!o&&z.over){z.over=false;break;}}z.fx=[];

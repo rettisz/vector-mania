@@ -43,6 +43,7 @@ const COPA=(()=>{
   const linea=()=>{const L=e&&e.L||[];return L[li];};
   function pinta(){const l=linea();dial.hidden=!l;document.body.toggleAttribute('data-hab',!!l&&!!l[0]);if(l&&!l[0])dial.hidden=true;if(!l)return;if(tut)DEMO.paso(li);dt0.t=l[0];dt0.n=n|0;dial.dataset.fin=manda()&&e.tipo!=='carga'&&n>=l[0].length?1:0;const k=l[2]||'';const q=$('tutK');q.hidden=!k;if(q.dataset.k!==k)q.dataset.k=k;}
   let vl=null,vd=0;function habla(dt){const l=linea();if(!l)return true;lt+=dt;if(vl!==l&&n===0){vl=l;vd=VOZ.dice(l[0]);}if(n<l[0].length){const a=n|0;n=Math.min(l[0].length,n+dt*(vd?l[0].length/vd:36));if((n|0)!==a&&!vd&&/[a-záéíóúñ0-9]/i.test(l[0][n|0]||'')&&(bip^=1)){const f=175+((l[0].charCodeAt(n|0)*37)%11)*16;tone(f*1.25,f,.045,.075,'square');}if(n>=l[0].length){lt=0;if(l[1]==='ja'&&!vd)SFX.play('risa',.7,1.15);}}
+    /* si nadie toca, sigue sola: así un diálogo nunca deja la partida esperando */else if(!e.ask&&manda()&&!VOZ.on&&lt>(tut?9:4)){VOZ.calla();li++;n=0;lt=0;NET.pasa({id:e.id,f:fase,li});}
     pinta();return li>=e.L.length;}
   /* tocar: completa la frase, pasa a la siguiente o vota por seguir */
   C.toca=()=>{const l=linea();if(!e||e.tipo==='carga')return;if(l){if(n<l[0].length)n=l[0].length;else if(e.ask)return;else if(manda()){VOZ.calla();li++;n=0;lt=0;NET.pasa({id:e.id,f:fase,li});}else return;SFX.play('clic',.4);pinta();}};
@@ -61,7 +62,7 @@ const COPA=(()=>{
 const bu=(t,n)=>n==='Rabo'?'rabo'+t:t+n,q0=r();if(q0<.5&&DICE.L[bu('P',v.p)])k=bu('P',v.p);else if(q0<.68&&DICE.L[bu('G',v.g)])k=bu('G',v.g);else if(a===ug)k='racha';else if(z===up)k='hundido';else if(mx>mn&&antes[a]===mn)k='remonta';ug=a;up=z;
       const L=[[DICE.di(k,v),al(['ja','pre','ok'],r)]];/* y de paso, una burla a cualquiera */{const n=nom(q[r()*q.length|0]),bx=bu('X',n);if(r()<.4&&n!==(/^(P|raboP)/.test(k)?v.p:v.g)&&DICE.L[bx])L.push([DICE.di(bx),al(['pre','ja'],r)]);}const pg=g&&DICE.L['p_'+g];if(pg&&r()<.6)L.push([DICE.di('p_'+g,v),al(['ja','pre'],r)]);if(r()<.3)DICE.pick('cuento').forEach((t,i,A)=>L.push([t,i===A.length-1?'ja':'pre']));return L;};};
   const fuera=()=>{C.para();cortina(()=>{NET.sala();hub();});};
-  const guion=async f=>{C.para();C.on=true;const yo=run;const vivo=()=>yo===run;await C.carga();try{await f(vivo);if(vivo())fuera();}catch(x){if(x!=='fin')console.warn('Copa:',x.stack||x);}};
+  const guion=async f=>{C.para();C.on=true;const yo=run;const vivo=()=>yo===run;await C.carga();try{await f(vivo);if(vivo())fuera();}catch(x){if(x==='fin'||!vivo())return;/* antes se quedaba pegado para siempre */console.warn('Copa:',x.stack||x);aviso('Algo falló y la partida se cortó. Volvemos a la sala.');fuera();}};
   const juega=(g,x)=>new Promise(f=>{fin=f;NET.jugar(g,x);}),gira=(g,rueda,x={})=>E({tipo:'ruleta',g,rueda,usados:[],min:4.6,L:[[DICE.di('anuncio'),'pre']],L2:[[VOZ.juego(g)||(Math.random()<.5&&NOM2[g]||NOMBRE[g]),'ja']],...x});
   C.anfitrion=()=>guion(async vivo=>{const r=Math.random,di=DICE.di,pts=[0,0,0,0,0],rueda=mezcla(VM.order.filter(sirve)).slice(0,10),juegos=mezcla(rueda).slice(0,N),usados=[],tr=mezcla([1,2,3]).slice(0,2),cuenta=cron();
       {const q=Q(),L=[...DICE.pick('abre'),[di('intro2'),'pre']];for(const i of mezcla(q).slice(0,2))if(DICE.L['a'+nom(i)])L.push([di('a'+nom(i)),al(['ja','pre'],r)]);if(q.length<5)L.push([di('pocos'),'ja']);await E({tipo:'intro',min:4,L});}
@@ -134,5 +135,5 @@ const bu=(t,n)=>n==='Rabo'?'rabo'+t:t+n,q0=r();if(q0<.5&&DICE.L[bu('P',v.p)])k=b
 })();
 /* cortina: rombos gruesos que cierran, cambia la escena y vuelven a abrir */
 /* espera: no se abre hasta que llegue lo que falta cargar, así nunca se ven figuras a medias */
-const TELON={k:1,dir:0,fn:null,espera:1,hasta(p){this.espera++;const f=()=>{this.espera--;};Promise.race([p,new Promise(r=>setTimeout(r,20000))]).then(f,f);},paso(dt){if(!this.dir&&this.k>=1&&!this.espera&&!this.fn)this.dir=-1;if(!this.dir||this.dir<0&&this.espera)return;this.k=clamp(this.k+this.dir*dt/.26,0,1);if(this.dir>0&&this.k>=1){const f=this.fn;this.fn=null;this.dir=-1;f&&f();}else if(this.dir<0&&this.k<=0)this.dir=0;}};
+const TELON={k:1,dir:0,fn:null,espera:1,hasta(p){this.espera++;const f=()=>{this.espera=Math.max(0,this.espera-1);};Promise.race([p,new Promise(r=>setTimeout(r,20000))]).then(f,f);},paso(dt){if(!this.dir&&this.k>=1&&!this.espera&&!this.fn)this.dir=-1;if(!this.dir||this.dir<0&&this.espera)return;this.k=clamp(this.k+this.dir*dt/.26,0,1);if(this.dir>0&&this.k>=1){const f=this.fn;this.fn=null;this.dir=-1;f&&f();}else if(this.dir<0&&this.k<=0)this.dir=0;}};
 function cortina(f){if(TELON.fn){const g=TELON.fn;TELON.fn=()=>{g();f();};return;}TELON.fn=f;TELON.dir=1;SFX.play('zas',.5,.8);}

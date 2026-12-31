@@ -5,7 +5,8 @@ const snap=m=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#inc
 const texOf=async blob=>{const im=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none'}).catch(()=>createImageBitmap(blob)),t=new THREE.Texture(im);t.flipY=false;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t;};
 /* los modelos viajan como texto (base64) para que también carguen en un link público */
 /* si un archivo falla (internet flojo), insiste antes de rendirse */
-const trae=async u=>{for(let i=0;;i++){try{const r=await fetch(u);if(r.ok||i>=4)return r;}catch(e){if(i>=4)throw e;}await new Promise(s=>setTimeout(s,400*2**i));}};
+/* si en 30 s el servidor ni contesta, corta y vuelve a pedir: antes se quedaba esperando para siempre */
+const trae=async u=>{for(let i=0;;i++){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);try{const r=await fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t));if(r.ok||i>=4)return r;}catch(e){if(i>=4)throw e;}await new Promise(s=>setTimeout(s,400*2**i));}};
 const bytes=async url=>{const r=await trae(url);if(!r.ok)throw new Error(url+' '+r.status);const s=atob((await r.json()).b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer;};
 /* devuelve {nombre: grupo} con cada objeto del archivo; lum aclara u oscurece */
 const GLBS={};
@@ -24,6 +25,8 @@ const pixela=(t,w,h)=>{const c=document.createElement('canvas');c.width=w;c.heig
 const loadTex=async url=>{const r=await trae(url);if(!r.ok)throw new Error(url);return texOf(await r.blob());};
 /* Filtro general: la escena se dibuja chica y se agranda con píxeles nítidos, 15 bits y tramado 4x4 */
 const post=(()=>{let rt,q,c,s;const sd=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});return{
+  /* prepara sombreadores y texturas detrás del telón, para que la primera imagen de cada juego no dé un tirón */
+  calienta(g){if(self.noDraw||!rt||!g)return;try{rend.setRenderTarget(rt);rend.compile(g,cam,scene);const y=new Set();g.traverse(o=>{for(const m of[].concat(o.material||[]))for(const k of['map','emissiveMap'])if(m[k]&&m[k].image&&!y.has(m[k])){y.add(m[k]);rend.initTexture(m[k]);}});}catch(e){console.warn('calienta',e.message);}finally{rend.setRenderTarget(null);}},
   render(){const W=innerWidth,H=innerHeight,k=PS1.h/Math.min(W,H),w=Math.round(W*k),h=Math.round(H*k);
     if(!rt){rt=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});c=new THREE.OrthographicCamera(-1,1,1,-1,0,1);s=new THREE.Scene();
       q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:rt.texture},r:{value:new THREE.Vector2()},k:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',

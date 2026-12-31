@@ -37,7 +37,7 @@ const PT=(()=>{
     const pl=g=>{g.traverse(o=>{if(o.isMesh)o.material=snap(new THREE.MeshBasicMaterial({map:o.material.map,fog:false}));});return g;};
     I.eng=pl(pon(ui,me.Engranaje));I.ant=pl(pon(ui,me.Flecha_Volver));I.sig=pl(pon(ui,me.Flecha_Volver));for(const q of[I.ant,I.sig])q.traverse(o=>{if(o.isMesh)o.material.side=THREE.DoubleSide;});aro=ringMesh();root.add(aro);I.vol=pl(pon(ui,me.Flecha_Volver));bol=I.bol=pl(pon(ui,me.Boleto_Codigo));I.cod=new THREE.Group();I.bol.add(I.cod);
     I.cas=new THREE.Group();for(let i=0;i<4;i++){const c=pl(pon(I.cas,me.Casilla,(i-1.5)*1.12));cajas.push(c);}
-    I.pide=letrero('CÓDIGO DE LA FIESTA',.4,'#ff4a5e');for(const k of['toca','logo','ini','uni','jug','cas','pide'])ui.add(I[k]);PT.listo=true;})().catch(e=>{listo=null;console.warn('Entrada simple:',e.message);PT.fallo=true;}));}
+    I.pide=letrero('CÓDIGO DE LA FIESTA',.4,'#ff4a5e');for(const k of['toca','logo','ini','uni','jug','cas','pide'])ui.add(I[k]);post.calienta(root);post.calienta(ui);PT.listo=true;})().catch(e=>{listo=null;console.warn('Entrada simple:',e.message);PT.fallo=true;}));}
   /* deja un botón invisible justo encima de una pieza */
   const v=v3(),c1=v3(),c2=v3();
   function sobre(id,o,w,h,y=0){const e=$(id);if(!e)return;o.updateWorldMatrix(true,false);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const a of[-1,1])for(const b of[-1,1]){v.set(a*w/2,b*h/2+y,0).applyMatrix4(o.matrixWorld).project(cam);const X=(v.x*.5+.5)*innerWidth,Y=(-v.y*.5+.5)*innerHeight;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y);}
@@ -101,7 +101,7 @@ const PT=(()=>{
   let fallo=0;
   function toca(ev){if(paso!=='tocame'||state!=='tocame')return;audio();
     /* si el primer toque cae fuera de él, se burla; el siguiente ya vale donde sea */
-    if(ev&&ev.detail&&PT.listo&&!fallo){const W=innerWidth,H=innerHeight;if(Math.hypot((ev.clientX-W/2)/Math.min(W*.42,H*.34),(ev.clientY-H*.44)/(H*.34))>1){fallo=1;bu=.25;ub=0;return;}}
+    if(ev&&ev.detail&&PT.listo&&!fallo){const W=innerWidth,H=innerHeight;/* las letras también valen */if(ev.clientY<H*.6&&Math.hypot((ev.clientX-W/2)/Math.min(W*.42,H*.34),(ev.clientY-H*.44)/(H*.34))>1){fallo=1;bu=.25;ub=0;return;}}
 if(!PT.listo){paso='logo';t=0;state='menu';scr('sLogo');return;}paso='golpe';t=0;estr=0;golpe=Math.random()<.5?1:0;state='menu';scr('sLogo');SFX.step(0);$('flash').style.opacity=.95;setTimeout(()=>$('flash').style.opacity=0,50);burst(0,1.3,.8,'#ff4a5e',22,6,.2);burst(0,1.3,.8,'#f7dc85',16,5,.16);VM.jolt=1;rumble(200,1);
     /* antes de que lleguen las muestras, el golpe suena con pitidos */
     if(SFX.listo){SFX.play('golpe',1);SFX.play('bonk',.9);if(golpe)SFX.play('caida',.9,1.1,0,.12);}else{tone(180,50,.25,.35,'triangle');if(golpe)tone(1900,260,1,.12,'sine',.12);}}

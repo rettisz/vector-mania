@@ -17,7 +17,8 @@ const MUS=(()=>{
     cohete:w=>w.ph==='run'?1+.42*clamp(w.pt/w.T,0,1)**1.6:.7};
   Object.assign(G,X3.mus);Object.assign(R,X3.rit);
   const B={};let src,gain,lp,now='',rate=1,out=0;
-  const get=n=>B[n]||(B[n]=trae('assets/m_'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((s,f)=>ac.decodeAudioData(b,s,f))).catch(()=>{delete B[n];return null;}));
+  /* cada tema ya abierto ocupa unos 6 MB de memoria: se guardan abiertos solo los 3 últimos y el resto queda comprimido */
+  const Z={},uso=[],get=n=>{const i=uso.indexOf(n);if(i>=0)uso.splice(i,1);uso.push(n);while(uso.length>3)delete B[uso.shift()];return B[n]||(B[n]=(Z[n]||(Z[n]=trae('assets/m_'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).catch(e=>{delete Z[n];throw e;}))).then(b=>new Promise((s,f)=>ac.decodeAudioData(b.slice(0),s,f))).catch(()=>{delete B[n];return null;}));};
   async function play(n){if(now===n)return;now=n;const old=src,og=gain,t=ac.currentTime;src=null;if(old){og.gain.setTargetAtTime(0,t,.08);old.stop(t+.5);}
     const b=await get(n);if(!b||now!==n)return;src=ac.createBufferSource();src.buffer=b;src.loop=true;src.loopStart=PRE;src.loopEnd=PRE+DUR[n];gain=ac.createGain();gain.gain.value=0;src.connect(gain).connect(lp);src.playbackRate.value=rate;src.start(0,PRE);gain.gain.setTargetAtTime(1,ac.currentTime,.06);}
   return{G,R,get rate(){return rate;},get now(){return now;},

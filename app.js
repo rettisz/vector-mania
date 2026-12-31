@@ -9,7 +9,7 @@ function load(k){DEMO.cierra();
   fresh(3);
 }
 /* cambia las figuras simples por los modelos; si algo no carga, ese juego sigue con lo simple */
-const armar=k=>{const g=VM.games[k];if(!g.arma||g.lista)return g.lista;return g.lista=g.arma().then(()=>{g.ps1=true;}).catch(e=>{g.lista=null;console.warn('Figuras simples en '+k+':',e.message);});};
+const armar=k=>{const g=VM.games[k];if(!g.arma||g.lista)return g.lista;return g.lista=g.arma().then(()=>{g.ps1=true;post.calienta(root[k]);}).catch(e=>{g.lista=null;console.warn('Figuras simples en '+k+':',e.message);});};
 function fresh(seed,P){w=VM.w=G.make(seed,P||cfg.P[cur],5);bots=CAST.map((_,i)=>G.bot((seed*31+i*977)>>>0,cfg.bots,i));DUO.nace(w,bots,seed);acc=0;VM.jolt=0;danger(0);gl.style.filter='';noTags();chipSig='';$('chips').innerHTML='';$('say').hidden=true;warn('');for(const b of bits)b.visible=false;$('ruta').style.visibility=cur==='combi'?'hidden':'';$('sig').style.opacity=0;V.start(w);size();}
 function pre(k){state='pre';load(k);$('pT').textContent=V.name;$('pD').textContent=V.desc;scr('sPre');MUS.pre(k);
   const b=$('bGo'),t=b.dataset.t||(b.dataset.t=b.textContent);if(!V.ps1||!RIG.ready){TELON.k=1;TELON.dir=0;TELON.hasta(Promise.all([V.lista,RIG.wait]));b.disabled=true;b.textContent='Cargando…';Promise.all([V.lista,RIG.wait]).then(()=>{if(cur===k){b.disabled=false;b.textContent=t;if(state==='pre'&&inp.dev!=='touch')b.focus({preventScroll:true});}});}else{b.disabled=false;b.textContent=t;}}
@@ -62,9 +62,13 @@ function frame(now){
   document.body.classList.toggle('sinnom',state==='run'&&w.time>4);
   if(port)PT.draw(dt,VM.T);else if(cop)COPA.draw(dt,VM.T);else{NET.suave(d,1);V.draw(w,d,VM.T);NET.suave(d,-1);sinellos();}guiaJuego();if(port||cop)FLE.visible=false;drawBits(d);if(VM.jolt>.02&&cur!=='combi'&&!calm)gl.style.transform=`translate(${Math.sin(VM.T*70)*VM.jolt*6}px,${Math.cos(VM.T*60)*VM.jolt*5}px)`;else if(gl.style.transform)gl.style.transform='';
   if(![...MENUS,'pre','end','copa'].includes(state)){const h=V.hud(w,d);$('prog').firstChild.style.transform=`scaleX(${clamp(h.k,0,1)})`;if(h.info)txt('info',h.info);if(state==='count')warn(count>.7?'¿Listos?':'¡Ya!');}else if(!port)noTags();
-  MUS.step(dt);if(!self.noDraw){poseAll(VM.T||0);if(H3.on)H3.sigue(VM.T||0,dt);post.render();}
+  MUS.step(dt);if(!self.noDraw){escena();poseAll(VM.T||0);if(H3.on)H3.sigue(VM.T||0,dt);post.render();}
   SFX.step(dt);
 }
+/* three recalcula todo lo que cuelga de la escena, se vea o no. Con 36 escenarios abiertos eran 17 mil piezas por cuadro
+   y el juego iba cada vez más lento: lo que no se ve se descuelga, y vuelve apenas se prende */
+const FUERA=[];
+function escena(){for(let i=FUERA.length-1;i>=0;i--)if(FUERA[i].visible)scene.add(FUERA.splice(i,1)[0]);for(let i=scene.children.length-1;i>=0;i--){const c=scene.children[i];if(!c.visible&&c.isGroup){scene.remove(c);FUERA.push(c);}}}
 /* el que no juega no se ve: ni él, ni su nombre, ni sus cosas */
 function sinellos(){for(let i=0;i<5;i++)if(w.r[i]&&w.r[i].aus){const P=root[cur].P;if(P&&P[i]){P[i].g.visible=false;if(P[i].so)P[i].so.visible=false;}tags[i].style.display='none';if(V.vacio)V.vacio(i,w);}}
 function size(){const W=innerWidth,H=innerHeight;rend.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();}
@@ -132,10 +136,14 @@ $('bSalir').onclick=()=>NET.salir();
 $('bLink').onclick=async()=>{const u=location.origin+location.pathname+'?f='+NET.code;try{if(TACTIL&&navigator.share)await navigator.share({title:'Vector Mania',text:'Entra a la fiesta: '+NET.code,url:u});else{await navigator.clipboard.writeText(u);aviso('Link copiado');}}catch(e){if(e.name!=='AbortError')aviso('No se pudo copiar. Dicta el código: '+NET.code);}};
 if(!document.fullscreenEnabled)$('bFull').hidden=true;$('bFull').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>$('bFull').hidden=true);};
 load('combi');pick(cfg.who);size();verCtl();const PRUEBA=location.hash.startsWith('#prueba'),FCOD=(new URLSearchParams(location.search).get('f')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
-if(PRUEBA&&!location.hash.includes('entrada')){PT.salta();hub();}else{state='tocame';audio();scr('');}PT.carga().finally(()=>{TELON.espera--;precarga();});
+if(PRUEBA&&!location.hash.includes('entrada')){PT.salta();hub();}else{state='tocame';audio();scr('');}PT.carga().finally(()=>{TELON.espera--;VOZ.baja();precarga();});
 /* mientras miras ¡Tócame! y los menús, se van trayendo los escenarios */
 async function precarga(){for(const k of VM.order){if(self.noPre)return;const g=VM.games[k];while(playing())await new Promise(r=>setTimeout(r,1500));if(!root[k]&&g.kits)await kits(...g.kits).catch(()=>{});await new Promise(r=>setTimeout(r,60));}}
 /* con el link de una fiesta, después del ¡tócame! entra directo a esa sala */
 if(FCOD)$('sToca').onclick=()=>{PT.toca();setTimeout(()=>{PT.salta();irUni();$('cod').value=FCOD;entrar();},3000);};
 if(location.hash.startsWith('#prueba'))self.__g={get w(){return w},get state(){return state},get cur(){return cur},inp,cfg,frame,start,pre,ghost(v){ghost=v}};
-else{const loop=n=>{frame(n);requestAnimationFrame(loop);};requestAnimationFrame(loop);}
+else{
+  /* si algo falla en un cuadro, el juego sigue. Si falla sin parar, esa partida se da por terminada en vez de quedarse congelada */
+  let mal=0,dicho='';let vez=0,visto=performance.now();const loop=(n,v=vez)=>{if(v!==vez)return;visto=performance.now();requestAnimationFrame(q=>loop(q,v));try{frame(n);mal=0;}catch(e){if(dicho!==e.message){dicho=e.message;console.error('Vector Mania ('+state+' '+cur+'):',e);}if(++mal===45&&w&&playing()){aviso('Este juego falló. Pasamos al siguiente.');w.over=true;}}};requestAnimationFrame(q=>loop(q));/* vigía: si el dibujo se detuvo y la página está a la vista, lo arranca otra vez */setInterval(()=>{if(!document.hidden&&performance.now()-visto>1500){const v=++vez;visto=performance.now();requestAnimationFrame(q=>loop(q,v));}},700);}
+/* la tarjeta gráfica puede soltar el juego (pasa en celulares y iPad): se recupera sola, y si no, se ofrece recargar */
+{let to;gl.addEventListener('webglcontextlost',e=>{e.preventDefault();aviso('Recuperando la imagen…');clearTimeout(to);to=setTimeout(()=>{aviso('La imagen no volvió. Recarga la página.');},6000);});gl.addEventListener('webglcontextrestored',()=>{clearTimeout(to);size();});}

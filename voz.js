@@ -387,12 +387,12 @@ const VOZ=(()=>{
   const guarda=b=>DB(s=>s.put(b,'pack')).catch(()=>{});
   async function carga(f){try{const b=await f.arrayBuffer();abre(b);mano=true;guarda(b);DB(s=>s.put(1,'mano')).catch(()=>{});aviso('Listo: Vector ya tiene voz.');}catch{aviso('Ese archivo no es el de las voces.');}}
   /* si no está guardada, o hay una más nueva, se baja sola después de que cargue el menú */
-  let mano=false;async function sola(){try{mano=!!(await DB(s=>s.get('mano')));const b=await DB(s=>s.get('pack'));if(b&&!pk)abre(b);}catch{}
-    if(idx&&(mano||idx.v===VER))return;await new Promise(r=>setTimeout(r,self.noPre?0:2500));while(playing())await new Promise(r=>setTimeout(r,1500));if(mano)return;
-    try{const b=await(new Blob(await Promise.all([1,2,3,4].map(async i=>{let r=await fetch('assets/voces'+i+'.vmv?v='+VER).catch(()=>null);if(r&&r.ok)return r.arrayBuffer();/* en el artifact van en base64 */r=await fetch('assets/voces'+i+'.json');if(!r.ok)throw 0;const s=atob((await r.json()).b),u=new Uint8Array(s.length);for(let j=0;j<s.length;j++)u[j]=s.charCodeAt(j);return u.buffer;})))).arrayBuffer();if(mano)return;abre(b);guarda(b);}catch{}}
-  sola();
+  let mano=false,vaBaja=null;async function sola(){try{mano=!!(await DB(s=>s.get('mano')));const b=await DB(s=>s.get('pack'));if(b&&!pk)abre(b);}catch{}
+    if(idx&&(mano||idx.v===VER))return;/* primero carga el juego; las voces bajan después, de a una y sin apuro */if(!self.noPre)await new Promise(r=>yaBaja?r():vaBaja=r);if(mano)return;
+    try{const b=await(new Blob(await [1,2,3,4].reduce(async(ant,i)=>{const L=await ant;while(playing()&&state==='run')await new Promise(r=>setTimeout(r,1000));L.push(await(async()=>{let r=await fetch('assets/voces'+i+'.vmv?v='+VER,{priority:'low'}).catch(()=>null);if(r&&r.ok)return r.arrayBuffer();/* en el artifact van en base64 */r=await fetch('assets/voces'+i+'.json');if(!r.ok)throw 0;const s=atob((await r.json()).b),u=new Uint8Array(s.length);for(let j=0;j<s.length;j++){u[j]=s.charCodeAt(j);if(!(j&262143)&&j)await new Promise(r=>setTimeout(r));}return u.buffer;})());return L;},Promise.resolve([])))).arrayBuffer();if(mano)return;abre(b);guarda(b);}catch{}}
+  let yaBaja=false;const baja=()=>{yaBaja=true;vaBaja&&vaBaja();};sola();
   const hay=k=>!!(idx&&idx.i[k]);
-  const deco=k=>{if(!buf.has(k)){if(buf.size>40)buf.delete(buf.keys().next().value);const[o,n]=idx.i[k];buf.set(k,new Promise((s,f)=>ac.decodeAudioData(pk.slice(o,o+n),s,f)).catch(()=>null));}return buf.get(k);};
+  const deco=k=>{if(!buf.has(k)){if(buf.size>12)buf.delete(buf.keys().next().value);const[o,n]=idx.i[k];buf.set(k,new Promise((s,f)=>ac.decodeAudioData(pk.slice(o,o+n),s,f)).catch(()=>null));}return buf.get(k);};
   /* ---- pitidos de RPG: cuando la línea no va hablada. Un pitido por sílaba; el tono y la velocidad actúan la frase.
      tono base (Hz), letras por segundo, cuánto sube y baja, forma de onda, largo del pitido */
   const ANIMO={normal:[205,36,.16,'square',.05],grita:[275,43,.24,'square',.055],risa:[290,41,.32,'square',.045],susurro:[118,27,.07,'triangle',.075],sospecha:[150,29,.12,'square',.06],pena:[175,25,.1,'triangle',.085]};
@@ -441,7 +441,7 @@ const VOZ=(()=>{
   const PZ=48*1024;
   async function sirve(c){c.on('data',async m=>{if(!m||m.t!=='voz?')return;if(!pk||m.v){c.send({t:'no'});return;}const b=pk,n=Math.ceil(b.byteLength/PZ);c.send({t:'va',n,z:b.byteLength});for(let i=0;i<n&&c.open;i++){while(c.open&&(c.dataChannel&&c.dataChannel.bufferedAmount>6e5||state==='run'))await new Promise(r=>setTimeout(r,state==='run'?400:25));if(c.open)c.send({t:'pz',i,b:b.slice(i*PZ,(i+1)*PZ)});}});}
   function recibe(c){let L=null,z=0,k=0;c.on('open',()=>c.send({t:'voz?',v:idx?idx.v:''}));c.on('data',m=>{if(!m)return;if(m.t==='no')return c.close();if(m.t==='va'&&m.z<4e7){z=m.z;L=Array(m.n);k=0;}if(m.t==='pz'&&L&&m.i>=0&&m.i<L.length&&!L[m.i]){L[m.i]=m.b;if(++k===L.length){new Blob(L).arrayBuffer().then(b=>{if(b.byteLength!==z)return;try{abre(b);guarda(b);aviso('Llegaron las voces de Vector.');}catch{}});L=null;c.close();}}});c.on('error',()=>{});}
-  return{plan,finBip,bip,dice,calla,boca,pide,toma,sirve,recibe,abre,estado,get on(){return!!ac&&ac.currentTime<fin;},get lista(){return!!idx;},v:()=>idx&&idx.v,k:s=>T[s],
+  return{baja,plan,finBip,bip,dice,calla,boca,pide,toma,sirve,recibe,abre,estado,get on(){return!!ac&&ac.state==='running'&&ac.currentTime<fin;},get lista(){return!!idx;},v:()=>idx&&idx.v,k:s=>T[s],
     juego(g){const k='juego_'+g;if(!VOZ_L[k])return'';const con=cfg.habla!=='nada'&&hay(k);if(R()>(con?cfg.habla==='mucho'?.95:.7:.35)||usadas.has(k))return'';usadas.add(k);return VOZ_L[k][0];},
     vaya(k){return cfg.habla!=='nada'&&hay(k)?VOZ_L[k][0]:'';},pre(L){if(idx&&ac&&cfg.habla!=='nada')for(const l of L||[]){const k=l&&T[l[0]];if(k&&hay(k))deco(k);}}};
 })();

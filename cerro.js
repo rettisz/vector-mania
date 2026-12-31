@@ -172,10 +172,11 @@ const CERRO=(()=>{
     /* ---- partida ---- */
     zonas.add(N[PI].z);await E({tipo:'t_habla',who:-1,s:cp(),arr:1,corte:1,L:[[linea('bienvenida_8','Bienvenidos al Cerro de Vector. Se sube con esfuerzo, y se baja con mi zapato.'),'pre'],['Suban hasta mi mansión y gánenme un juego, uno contra uno. El que me gane se queda con el trono.','ja']]});
     await E({tipo:'t_ronda',who:Q()[0],s:cp(),ti:ZT[N[PI].z],min:3.2,...H(['zona_'+ZON[N[PI].z]+'_1'],2)});let or=ap.mezcla(Q());
+    /* si una casilla o un evento falla, se salta y la partida sigue */const seguro=async f=>{try{await f();}catch(x){if(x==='fin'||!vivo())throw'fin';console.warn('Cerro:',x.stack||x);}};
     for(let ro=1;ro<=45&&gana<0;ro++){s.ro=ro;if(!vivo())return;const o=orden(s),a=o[0],b=o[1],z=o.at(-1);let v={};if(ro>2&&ro%3===0)v=N[s.pos[a]].pr-N[s.pos[b]].pr>14?H(['mucho_'+q0(a)+'_1','mucho_'+q0(a)+'_2'],2):H(['ultimo_'+q0(z)+'_1','ultimo_'+q0(z)+'_2','ultimo_'+q0(z)+'_3','ultimo_'+q0(z)+'_4'],2);if(ro>1&&ro%3===0)await E({tipo:'t_ronda',who:a,s:cp(),min:1.7,ti:'Ronda '+ro,...v});ultPri=a;ultUlt=z;
-      for(const i of or){/* en pleno silencio, una burla que nadie espera */const j=Q()[ri(Q().length)],n=q0(j);await turno(i,R()<.17?H(['silencio_'+n+'_1','silencio_'+n+'_2','silencio_'+n+'_3','silencio_'+n+'_4','silencio_'+n+'_5'],1):{});if(gana>=0||!vivo())break;}if(gana>=0)break;if(!vivo())return;
-      if(ro%2===0){await evento(ro);const q=Q().find(i=>s.pos[i]===200);if(q!==undefined)await reto(q);if(gana>=0)break;}
-      /* toda ronda cierra con un minijuego */await minijuego();if(!vivo())return;
+      for(const i of or){/* en pleno silencio, una burla que nadie espera */const j=Q()[ri(Q().length)],n=q0(j);await seguro(()=>turno(i,R()<.17?H(['silencio_'+n+'_1','silencio_'+n+'_2','silencio_'+n+'_3','silencio_'+n+'_4','silencio_'+n+'_5'],1):{}));if(gana>=0||!vivo())break;}if(gana>=0)break;if(!vivo())return;
+      if(ro%2===0){await seguro(()=>evento(ro));const q=Q().find(i=>s.pos[i]===200);if(q!==undefined)await reto(q);if(gana>=0)break;}
+      /* toda ronda cierra con un minijuego */await seguro(minijuego);if(!vivo())return;
       or=orden(s).reverse();}
     const o=orden(s);if(gana>=0){o.splice(o.indexOf(gana),1);o.unshift(gana);}await ap.final(o,s.pos.map(p=>Math.round(N[p].pr)));}
   /* los botones de Mapa y Casillas sirven para los dos tableros */
