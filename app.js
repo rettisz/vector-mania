@@ -29,7 +29,7 @@ function guiaJuego(){teclasPC();{const t=state==='copa'&&COPA.tono();if(!t||!/^t
   /* flecha de tu color sobre ti */
   const P=root[cur].P,q=P&&P[cfg.who],v=q&&q.g.visible&&q.g.scale.x>.1&&(state==='count'||state==='run'&&w.time<3.2);FLE.visible=!!v;if(v){if(FLE.parent!==scene)scene.add(FLE);q.g.getWorldPosition(T1);FLE.position.set(T1.x,T1.y+(2.75+Math.abs(Math.sin(VM.T*6))*.25)*q.g.scale.y,T1.z);FLE.rotation.y=VM.T*3;FLE.scale.setScalar(clamp(FLE.position.distanceTo(cam.position)/12,.32,1.1));FLE.children.forEach((m,i)=>m.material.color.set(i?'#1d120e':CAST[cfg.who][1]));}}
 const FLE=(()=>{const g=new THREE.Group(),a=mesh(g,new THREE.ConeGeometry(.24,.42,4),flat('#fff',{fog:false})),b=mesh(g,new THREE.ConeGeometry(.31,.54,4),flat('#1d120e',{fog:false}));a.rotation.x=b.rotation.x=Math.PI;b.material.side=THREE.BackSide;b.position.y=.01;return g;})();
-function hub(){VM.prac=false;if(COPA.on)COPA.para();if(NET.role==='host'&&state!=='menu')NET.sala();state='menu';$('fell').hidden=true;load(cur||'combi');scr(NET.on?'sSala':'sTit');noTags();}
+function hub(){VM.prac=false;if(COPA.on)COPA.para();if(NET.role==='host'&&state!=='menu')NET.sala();state='menu';$('fell').hidden=true;load(cur||'combi');scr(NET.on?'sSala':'sTit');if(NET.on)verSala();noTags();}
 function pause(){if(playing()&&!NET.on){prev=state;state='pause';scr('sPause');}}
 function togglePause(){if(NET.on){if(playing()||['over','copa','pre'].includes(state)){const v=$('sPause').hidden;$('sPause').hidden=!v;$('bRe').hidden=$('bCfg3').hidden=true;$('bHub3').textContent='Salir de la fiesta';}return;}$('bRe').hidden=$('bCfg3').hidden=false;$('bHub3').textContent='Menú';if(state==='pause'){state=prev;clearInput();lastT=0;scr('');}else if(state==='cfg')closeCfg();else pause();}
 function finish(){
@@ -107,7 +107,7 @@ $('cKey').onclick=()=>eligeCtl('key');$('cPad').onclick=()=>eligeCtl('pad');$('c
 $('asientos').innerHTML=CAST.map(([x],i)=>`<button class="fan" id="as${i}" aria-label="${x}"></button>`).join('');CAST.forEach((_,i)=>$('as'+i).onclick=()=>NET.elige(i));
 $('games2').innerHTML=VM.order.map(k=>`<button id="h_${k}">${VM.games[k].name}</button>`).join('');VM.order.forEach(k=>$('h_'+k).onclick=()=>NET.jugar(k));
 function verSala(){const h=NET.role==='host',L=NET.gente;$('salaC').textContent=NET.code;CAST.forEach((_,i)=>{const g=L.find(g=>g.who===i),b=$('as'+i),yo=g&&g.id===NET.yo;b.disabled=!!g&&!yo;});
-  $('bJug').hidden=$('bTab').hidden=$('bEli').hidden=!h;$('bLink').hidden=!NET.code;lista();$('salaE').textContent=h?'':'Espera a que empiece la copa';if(state==='menu'&&NET.on&&$('sSala').hidden)scr('sSala');}
+  $('bJug').hidden=$('bTab').hidden=$('bEli').hidden=!h;$('bLink').hidden=!NET.code;{const q=h&&!!NET.partida;$('bSeg').hidden=!q;if(q){$('bLink').hidden=true;if(innerHeight>innerWidth)$('bEli').hidden=true;}}lista();$('salaE').textContent=h?'':'Espera a que empiece la copa';if(state==='menu'&&NET.on&&$('sSala').hidden)scr('sSala');}
 /* menú desplegable con los que están en la sala. Se abre solo unos segundos cuando llega alguien */
 let genT=0;function lista(){const L=NET.gente,h=NET.role==='host';$('bGen').textContent='Jugadores '+L.length+' de '+CAST.filter((_,i)=>Sims.hay(i)).length;$('genL').innerHTML=CAST.map(([x,c],i)=>[L.find(g=>g.who===i),x,c,i]).sort((a,b)=>(a[0]?L.indexOf(a[0]):9)-(b[0]?L.indexOf(b[0]):9)).map(([g,x,c,i])=>`<div class="tb${g?'':' bot'}" style="--c:${g?c:'#8c8478'}"><span>${x}</span><b>${!g?(NET.sin.has(i)?'No juega':'Bot'):g.id===NET.yo?'Tú':g.id==='h'?'Anfitrión':'Conectado'}</b>${h&&!g?`<button data-bot="${i}">${NET.sin.has(i)?'Poner':'Quitar'}</button>`:''}</div>`).join('')+(h&&L.length>1&&L.length<5?`<button id="bBots">${CAST.some((_,i)=>!L.find(g=>g.who===i)&&!NET.sin.has(i))?'Quitar todos los bots':'Poner bots'}</button>`:'');
   document.querySelectorAll('#genL [data-bot]').forEach(b=>b.onclick=()=>quita([+b.dataset.bot],b.textContent==='Quitar'));if($('bBots'))$('bBots').onclick=()=>quita(CAST.map((_,i)=>i).filter(i=>!L.find(g=>g.who===i)),$('bBots').textContent!=='Poner bots');CAST.forEach((_,i)=>$('as'+i).hidden=NET.sin.has(i));}
@@ -120,7 +120,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.t
 const ocupado=(b,t)=>{b.dataset.t=b.dataset.t||b.textContent;b.disabled=!!t;b.textContent=t||b.dataset.t;};
 let ocup=false;
 $('bIni').onclick=()=>PT.adios(()=>conCtl(()=>{if(ocup)return;ocup=true;state='menu';scr('sTit');$('titE').textContent='Creando la fiesta…';NET.iniciar().then(()=>{$('titE').textContent='';hub();},()=>{$('titE').textContent='';NET.solo();hub();aviso('Sin conexión: jugarás contra bots.');}).finally(()=>ocup=false);}));
-const irUni=()=>conCtl(()=>{state='menu';$('uniE').textContent='';$('cod').value='';scr('sUni');$('cod').focus();});$('bUni').onclick=()=>PT.adios(irUni);$('bUniX').onclick=hub;
+const irUni=()=>conCtl(()=>{state='menu';$('uniE').textContent='';$('cod').value='';$('uniT').textContent=NET.ultima?'Código de la fiesta. La última fue '+NET.ultima:'Código de la fiesta';scr('sUni');$('cod').focus();});$('bUni').onclick=()=>PT.adios(irUni);$('bUniX').onclick=hub;
 /* al completar las 4 letras entra solo */
 const entrar=()=>{const c=$('cod').value;if(c.length!==4||ocup)return;ocup=true;$('uniE').textContent='Entrando…';NET.unirse(c).then(()=>{$('cod').blur();state='menu';hub();},m=>{$('uniE').textContent=m;$('cod').value='';}).finally(()=>ocup=false);};
 $('cod').oninput=()=>{$('cod').value=$('cod').value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if($('cod').value)$('uniE').textContent='';entrar();};
@@ -132,6 +132,7 @@ $('bFoto').onclick=()=>{post.sinUI=true;post.render();gl.toBlob(async b=>{const 
 /* cambiar de personaje saltando a los ocupados */
 function eligeLado(d){for(let k=1;k<5;k++){const i=(cfg.who+d*k+10)%5;if(!NET.gente.some(g=>g.who===i)){NET.elige(i);return;}}SFX.play('mal',.6);}
 $('bAnt').onclick=()=>eligeLado(-1);$('bSig').onclick=()=>eligeLado(1);$('bEli').onclick=()=>scr('sJue');$('bJueX').onclick=()=>scr('sSala');
+$('bSeg').onclick=()=>{const p=NET.partida;if(p&&NET.role==='host'&&!COPA.on){SFX.play('ok',1);COPA.sigue(p);}};
 $('bSalir').onclick=()=>NET.salir();
 $('bLink').onclick=async()=>{const u=location.origin+location.pathname+'?f='+NET.code;try{if(TACTIL&&navigator.share)await navigator.share({title:'Vector Mania',text:'Entra a la fiesta: '+NET.code,url:u});else{await navigator.clipboard.writeText(u);aviso('Link copiado');}}catch(e){if(e.name!=='AbortError')aviso('No se pudo copiar. Dicta el código: '+NET.code);}};
 if(!document.fullscreenEnabled)$('bFull').hidden=true;$('bFull').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>$('bFull').hidden=true);};
