@@ -28,11 +28,11 @@ const MUS=(()=>{
       if(!ac||self.noDraw)return;if(!lp){lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=11000;MUS.vol=ac.createGain();lp.connect(MUS.vol).connect(ac.sal);}
       if(state==='tocame')return;
       const o=w.r[cfg.who],game=state==='count'||state==='run'||state==='over'||state==='pause'||(state==='cfg'&&from==='pause'),me=G[cur];
-      const n=game?me[0]:state==='end'?(o.gane?'campeon':'jugada'):state==='cfg'&&from==='end'?now:'menu';play(state==='copa'?COPA.musica()[0]:state==='pre'&&NET.on?me[0]:n);
+      const n=game?me[0]:state==='end'?(o.gane?'campeon':'jugada'):state==='cfg'&&from==='end'?now:PT.musica()[0];play(state==='copa'?COPA.musica()[0]:state==='pre'&&NET.on?me[0]:n);
       let r=1,f=11000,v=.5;if(state==='copa'){const[m,k]=COPA.musica();r=k;}
       if(game){r=me[1]*R[cur](w,o);if(o.out&&state==='run'){out+=dt;if(out<.9){r*=Math.max(.12,1-out*1.25);}else{r*=.9;f=1100;}}else out=0;/* al perder, la cinta se frena */
         if(cur==='ceviche'&&o.cry)f=900;if(state==='pause'||state==='cfg'){r=me[1]*.86;f=480;v=.3;}if(state==='over')r*=.8;}
-      else{out=0;if(state==='end')r=o.gane?1:.9;if(state==='pre'||state==='cfg'){f=NET.on?2600:900;v=.34;}if(state==='copa'){f=11000;v=.36;}if(state==='end')r=o.gane?1:.9;}
+      else{out=0;if(n===PT.musica()[0]&&state!=='end')r=PT.musica()[1];if(state==='end')r=o.gane?1:.9;if(state==='pre'||state==='cfg'){f=NET.on?2600:900;v=.34;}if(state==='copa'){f=11000;v=.36;}if(state==='end')r=o.gane?1:.9;}
       rate=clamp(r,.12,1.6);const t=ac.currentTime;if(src)src.playbackRate.setTargetAtTime(rate,t,.07);lp.frequency.setTargetAtTime(f,t,.09);MUS.vol.gain.setTargetAtTime(cfg.mute||game&&V.mudo&&V.mudo(w)?0:v*(VOZ.on?.45:1),t,.05);
     }};
 })();

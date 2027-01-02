@@ -33,6 +33,7 @@ function hub(){VM.prac=false;if(COPA.on)COPA.para();if(NET.role==='host'&&state!
 function pause(){if(playing()&&!NET.on){prev=state;state='pause';scr('sPause');}}
 function togglePause(){if(NET.on){if(playing()||['over','copa','pre'].includes(state)){const v=$('sPause').hidden;$('sPause').hidden=!v;$('bRe').hidden=$('bCfg3').hidden=true;$('bHub3').textContent='Salir de la fiesta';}return;}$('bRe').hidden=$('bCfg3').hidden=false;$('bHub3').textContent='Menú';if(state==='pause'){state=prev;clearInput();lastT=0;scr('');}else if(state==='cfg')closeCfg();else pause();}
 function finish(){
+  if(NET.cambiando()){overT=.2;return;}
   if(VM.prac){NET.deVerdad();return;}
   /* en la copa no hay tabla suelta: sigue Vector */
   if(COPA.on){const l=G.rank(w);state='copa';$('fell').hidden=true;gl.style.filter='';danger(0);warn('');$('say').hidden=true;$('flash').style.opacity=0;COPA.cierra();scr('sCopa');SFX.play(mine(l[0].i)?'gana':'pierde',.7);COPA.termina(l);return;}
@@ -50,7 +51,7 @@ function tick(dt){
   if(state!=='run')return;
   acc=Math.min(acc+dt,.1);const D=G.DT;$('bAgain2').hidden=NET.on;
   if(NET.role==='guest'){while(acc>=D&&!w.over){acc-=D;take();NET.paso(inp,D);}NET.manda(dt);return;}
-  while(acc>=D&&state==='run'){acc-=D;take();const ins=w.r.map((o,i)=>o.aus?Sims.NIL:mine(i)&&!ghost&&!DUO.mira?inp:(NET.on&&!(DUO.on&&i===DUO.j)&&NET.entrada(i))||bots[i](w));G.step(w,ins,D);DUO.paso(D);if(NET.on)NET.pasos(ins,D);
+  while(acc>=D&&state==='run'){acc-=D;take();const ins=w.r.map((o,i)=>o.aus?Sims.NIL:mine(i)&&!ghost&&!DUO.mira?inp:(NET.on&&!(DUO.on&&!DUO.vs&&i===DUO.j)&&NET.entrada(i))||bots[i](w));G.step(w,ins,D);DUO.paso(D);if(NET.on)NET.pasos(ins,D);
     for(const f of w.fx){conSfx(f.k,()=>V.fx(f,w));SFX.ev(f);if(f.k==='out'&&mine(f.i)&&!w.over){$('fT').textContent=V.fell(w.r[f.i]);$('fell').hidden=false;}}
     if(w.over){state='over';overT=w.r[cfg.who].out?1.1:.8;}}
   if(NET.on)NET.envia(dt,w.over);if(VM.prac&&w.time>PRAC)NET.deVerdad();
@@ -62,7 +63,7 @@ function frame(now){
   document.body.classList.toggle('sinnom',state==='run'&&w.time>4);
   if(port)PT.draw(dt,VM.T);else if(cop)COPA.draw(dt,VM.T);else{NET.suave(d,1);V.draw(w,d,VM.T);NET.suave(d,-1);sinellos();}guiaJuego();if(port||cop)FLE.visible=false;drawBits(d);if(VM.jolt>.02&&cur!=='combi'&&!calm)gl.style.transform=`translate(${Math.sin(VM.T*70)*VM.jolt*6}px,${Math.cos(VM.T*60)*VM.jolt*5}px)`;else if(gl.style.transform)gl.style.transform='';
   if(![...MENUS,'pre','end','copa'].includes(state)){const h=V.hud(w,d);$('prog').firstChild.style.transform=`scaleX(${clamp(h.k,0,1)})`;if(h.info)txt('info',h.info);if(state==='count')warn(count>.7?'¿Listos?':'¡Ya!');}else if(!port)noTags();
-  MUS.step(dt);if(!self.noDraw){escena();poseAll(VM.T||0);if(H3.on)H3.sigue(VM.T||0,dt);post.render();}
+  MUS.step(dt);if(!self.noDraw){escena();poseAll(VM.T||0);if(H3.on)H3.sigue(VM.T||0,dt);post.render();if(CERRO.foto)CERRO.foto();}
   SFX.step(dt);
 }
 /* three recalcula todo lo que cuelga de la escena, se vea o no. Con 36 escenarios abiertos eran 17 mil piezas por cuadro
@@ -137,7 +138,7 @@ $('bSalir').onclick=()=>NET.salir();
 $('bLink').onclick=async()=>{const u=location.origin+location.pathname+'?f='+NET.code;try{if(TACTIL&&navigator.share)await navigator.share({title:'Vector Mania',text:'Entra a la fiesta: '+NET.code,url:u});else{await navigator.clipboard.writeText(u);aviso('Link copiado');}}catch(e){if(e.name!=='AbortError')aviso('No se pudo copiar. Dicta el código: '+NET.code);}};
 if(!document.fullscreenEnabled)$('bFull').hidden=true;$('bFull').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>$('bFull').hidden=true);};
 load('combi');pick(cfg.who);size();verCtl();const PRUEBA=location.hash.startsWith('#prueba'),FCOD=(new URLSearchParams(location.search).get('f')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
-if(PRUEBA&&!location.hash.includes('entrada')){PT.salta();hub();}else{state='tocame';audio();scr('');}PT.carga().finally(()=>{TELON.espera--;VOZ.baja();precarga();});
+if(PRUEBA&&!location.hash.includes('entrada')){PT.salta();hub();}else{state='tocame';audio();scr('');}PT.carga().finally(()=>{TELON.espera--;SK.portada(),SK.portada();VOZ.baja();precarga();});
 /* mientras miras ¡Tócame! y los menús, se van trayendo los escenarios */
 async function precarga(){for(const k of VM.order){if(self.noPre)return;const g=VM.games[k];while(playing())await new Promise(r=>setTimeout(r,1500));if(!root[k]&&g.kits)await kits(...g.kits).catch(()=>{});await new Promise(r=>setTimeout(r,60));}}
 /* con el link de una fiesta, después del ¡tócame! entra directo a esa sala */

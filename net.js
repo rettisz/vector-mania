@@ -1,7 +1,7 @@
 /* EN LÍNEA. El que inicia la fiesta manda: corre las reglas y los bots. Los demás predicen lo suyo al instante y se corrigen con lo que él envía.
    PeerJS solo presenta a los navegadores con el código; después hablan directo entre ellos. */
 const NET=(()=>{
-  const VER=10,PRE='vectormania-',ABC='ACEFHKLMPRTXY',FIJO={P:1,tr:1,ob:1,c:1,fx:1};
+  const VER=11,PRE='vectormania-',ABC='ACEFHKLMPRTXY',FIJO={P:1,tr:1,ob:1,c:1,fx:1};
   let peer=null,yo='h',jefe=null,gente=[],conns=new Map(),n=0,todos=null,wk=null,latido=0;
   let antesDe=[],last={},base={},sello={},hist=[],seq=0,mand=[],env=0,ajenos=[],pend=[],pred={},err=[],esperaT=0;
   const N={role:null,code:'',get on(){return !!N.role;},get gente(){return gente;},get yo(){return yo;},ms:0};
@@ -96,9 +96,11 @@ const NET=(()=>{
 
   /* ---- empezar todos juntos ---- */
   /* la primera vez que sale cada juego se practica unos segundos: no cuenta. Los de turnos no lo necesitan */
-  const probados=new Set();N.jugar=(k,x={})=>{if(N.role!=='host')return;const pr=!x.rap&&!self.PRISA&&!VM.games[k].sinPrac&&!probados.has(k)?1:0;probados.add(k);const m={t:'prep',g:k,seed:Math.random()*1e9|0,P:cfg.P[k],n:n+1,pr,...x};ulQue='juego';ulPrep=m;atodos(m);prepara(m);};
+  const probados=new Set();N.jugar=(k,x={})=>{if(N.role!=='host')return;const pr=!x.rap&&!self.PRISA&&!VM.games[k].sinPrac&&!probados.has(k)?1:0;probados.add(k);const m={t:'prep',g:k,seed:Math.random()*1e9|0,P:cfg.P[k],n:n+1,pr,sk:[...SK.cur],...x};ulQue='juego';ulPrep=m;atodos(m);prepara(m);};
+  /* ya viene otra ronda y la anterior (o la práctica) sigue corriendo detrás de la cortina: esa ya no cuenta */
+  N.cambiando=()=>!!N.role&&n>0&&(!todos||todos.n!==n);
   N.deVerdad=()=>{if(N.role==='host'&&VM.prac){VM.prac=false;N.jugar(cur,{rap:1});}};
-  async function prepara(m){n=m.n;antesDe=[];if(N.role==='guest')base={};await new Promise(f=>cortina(f));if(n!==m.n||!N.role)return;todos=m;last={};base={};hist=[];seq=0;mand=[];ajenos=[];pend=[];pred={};err=[];for(const c of conns.values()){c.q=[];c.ack=0;c.cur={...Sims.NIL};}
+  async function prepara(m){n=m.n;if(m.sk&&N.role==='guest')SK.pone(m.sk);antesDe=[];if(N.role==='guest')base={};await new Promise(f=>cortina(f));if(n!==m.n||!N.role)return;todos=m;last={};base={};hist=[];seq=0;mand=[];ajenos=[];pend=[];pred={};err=[];for(const c of conns.values()){c.q=[];c.ack=0;c.cur={...Sims.NIL};}
     $('fell').hidden=true;DUO.pon(m.g,m.duo);load(m.g);state='pre';COPA.cargando('');TELON.hasta(Promise.all([V.lista,RIG.wait]));await Promise.all([V.lista,RIG.wait]);if(n!==m.n||!N.role)return;
     if(N.role==='guest')manda(jefe.c,{t:'listo',n});else{esperaT=Date.now()+15000;N.yo_listo=n;revisa();setTimeout(revisa,15100);}}
   function revisa(){if(N.role!=='host'||!todos||N.yo_listo!==n||todos.n!==n||todos.ya)return;if(Date.now()<esperaT&&[...conns.values()].some(c=>c.listo!==n))return;todos.ya=true;if(todos.rap){todos.va=true;atodos({t:'ya',n});arranca();return;}atodos({t:'tut',n});COPA.tutorial(cur,visto,'t'+n);}
