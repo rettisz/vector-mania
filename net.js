@@ -1,7 +1,7 @@
 /* EN LÍNEA. El que inicia la fiesta manda: corre las reglas y los bots. Los demás predicen lo suyo al instante y se corrigen con lo que él envía.
    PeerJS solo presenta a los navegadores con el código; después hablan directo entre ellos. */
 const NET=(()=>{
-  const VER=11,PRE='vectormania-',ABC='ACEFHKLMPRTXY',FIJO={P:1,tr:1,ob:1,c:1,fx:1};
+  const VER=12,PRE='vectormania-',ABC='ACEFHKLMPRTXY',FIJO={P:1,tr:1,ob:1,c:1,fx:1};
   let peer=null,yo='h',jefe=null,gente=[],conns=new Map(),n=0,todos=null,wk=null,latido=0;
   let antesDe=[],last={},base={},sello={},hist=[],seq=0,mand=[],env=0,ajenos=[],pend=[],pred={},err=[],esperaT=0;
   const N={role:null,code:'',get on(){return !!N.role;},get gente(){return gente;},get yo(){return yo;},ms:0};
@@ -37,6 +37,7 @@ const NET=(()=>{
   /* personajes sin bot: los elige el anfitrión y vale para todos */
   let sin=new Set();Object.defineProperty(N,'sin',{get:()=>sin});Sims.hay=i=>!N.on||!sin.has(i)||gente.some(g=>g.who===i);
   N.bots=(q,quita)=>{if(N.role!=='host'||state!=='menu')return'Solo se cambia en la sala.';const s=new Set(sin);for(const i of q)if(!gente.some(g=>g.who===i))quita?s.add(i):s.delete(i);if(5-s.size<2)return'Falta un rival: invita a alguien o deja un bot.';sin=s;sala();return'';};
+  const tela=k=>SK.K.includes(k)?k:null;
   const ocupa=(de,a)=>{if(sin.has(a)){sin.delete(a);if(de>=0)sin.add(de);}};
   const libre=p=>{const u=new Set(gente.map(g=>g.who));if(p>=0&&p<5&&!u.has(p))return p;for(let i=0;i<5;i++)if(!u.has(i))return i;return -1;};
   const sala=()=>{faltan();apunta();atodos({t:'sala',g:gente,s:[...sin]});pinta();};
@@ -54,21 +55,22 @@ const NET=(()=>{
   function fuera(id){const c=conns.get(id);if(!c)return;conns.delete(id);const g=gente.find(g=>g.id===id);if(preg&&g&&preg.q.delete(g.who)&&!preg.q.size)preg.fin();gente=gente.filter(g=>g.id!==id);try{c.c.close();}catch{}sala();revisa();}
 
   N.iniciar=()=>new Promise((ok,mal)=>{let k=0;intento++;/* si había una partida a medias, se abre la misma sala con el mismo código */const f0=partida()?leeF():{};let vuelve=f0.code?9:0;const prueba=async()=>{const code=vuelve?f0.code:Array.from({length:4},()=>ABC[Math.random()*ABC.length|0]).join('');let p;try{p=await mejor({id:PRE+code});}catch(e){return mal(queja(e));}const to=setTimeout(()=>{p.destroy();mal(queja());},12000);
-      p.on('open',()=>{clearTimeout(to);peer=p;yo='h';N.role='host';N.code=code;conns.clear();sin.clear();asiento=new Map(f0.a||[]);ulQue='';if(vuelve){for(const i of f0.s||[])sin.add(i);if(f0.yo>=0)cfg.who=f0.yo;}gente=[{id:'h',who:cfg.who}];vivo();apunta();pinta();ok(code);});
+      p.on('open',()=>{clearTimeout(to);peer=p;yo='h';N.role='host';N.code=code;conns.clear();sin.clear();asiento=new Map(f0.a||[]);ulQue='';if(vuelve){for(const i of f0.s||[])sin.add(i);if(f0.yo>=0)cfg.who=f0.yo;}gente=[{id:'h',who:cfg.who,sk:cfg.sk}];vivo();apunta();pinta();ok(code);});
       p.on('error',e=>{clearTimeout(to);if(e.type==='unavailable-id'&&vuelve){p.destroy();vuelve--;setTimeout(prueba,2500);}else if(e.type==='unavailable-id'&&k++<5){p.destroy();prueba();}else if(!N.role){p.destroy();mal(queja(e));}});p.on('disconnected',()=>{if(N.role&&peer===p)setTimeout(()=>{try{peer===p&&!p.destroyed&&p.reconnect();}catch{}},1500);});
       p.on('connection',c=>{if(c.label==='voz'){VOZ.sirve(c);return;}c.on('open',()=>{const o={c,q:[],cur:{...Sims.NIL},ack:0,vio:Date.now(),listo:0};c.on('data',m=>{if(m&&typeof m==='object'){o.vio=Date.now();delHuesped(c.peer,o,m);}});c.on('close',()=>fuera(c.peer));});});};prueba();});
   function delHuesped(id,o,m){
     if(m.t==='hola'){const y=typeof m.y==='string'?m.y.slice(0,40):'',medio=state!=='menu'&&state!=='end';if(y)for(const[k,c]of[...conns])if(c.y===y&&k!==id)fuera(k);const no=m.v!==VER?'version':medio&&!asiento.has(y)?'jugando':gente.length>=5?'lleno':'';if(no){manda(o.c,{t:'no',q:no});return setTimeout(()=>o.c.close(),400);}
-      if(conns.has(id))return;conns.set(id,o);o.y=y;{const q=libre(asiento.has(y)?asiento.get(y):m.who|0);ocupa(-1,q);gente.push({id,who:q});}manda(o.c,{t:'tu',id});sala();if(medio)alDia(o);return;}
+      if(conns.has(id))return;conns.set(id,o);o.y=y;{const q=libre(asiento.has(y)?asiento.get(y):m.who|0);ocupa(-1,q);gente.push({id,who:q,sk:tela(m.sk)});}manda(o.c,{t:'tu',id});sala();if(medio)alDia(o);return;}
     if(!conns.has(id))return;
     if(m.t==='voto')cuenta(id,m.id);if(m.t==='resp')anota(id,m.id,clamp(m.v|0,0,4));if(m.t==='visto'&&m.n===n){o.visto=n;vistos();}
     if(m.t==='who'){const g=gente.find(g=>g.id===id),i=m.who|0;if(g&&state==='menu'&&i>=0&&i<5&&!gente.some(x=>x.who===i)){ocupa(g.who,i);g.who=i;sala();}}
+    if(m.t==='traje'&&state==='menu'){const g=gente.find(g=>g.id===id);if(g){g.sk=tela(m.sk);sala();}}
     if(m.t==='listo'&&m.n===n){o.listo=n;if(o.tarde===n)entraTarde(o);else revisa();}
     if(m.t==='o')o.ms=Date.now()-num(m.a);
     if(m.t==='in'&&m.n===n&&Array.isArray(m.q)){let s=num(m.s);for(const e of m.q.slice(0,60)){if(!Array.isArray(e))continue;const f=e[3]|0,q={x:entre(e[1]),y:entre(e[2]),a:!!(f&1),b:!!(f&2),aP:!!(f&4),bP:!!(f&8),pose:clamp((e[4]|0),-1,3),ax:clamp(num(e[5]),-20,20),ay:clamp(num(e[6]),-20,20),as:clamp(num(e[7]),0,.4)};for(let k=clamp(e[0]|0,1,240);k-->0;)o.q.push({s:s++,q});}}
   }
   N.unirse=(code,otra)=>new Promise(async(ok,mal)=>{if(!otra)intento++;let p,hecho=false;const no=e=>{if(hecho)return;hecho=true;clearTimeout(to);p&&p.destroy();mal(queja(e));};const to=setTimeout(()=>no(),15000);try{p=await mejor({});}catch(e){return no(e);}
-    p.on('error',no);p.on('open',()=>{const c=p.connect(PRE+code,{reliable:true,serialization:'json'});c.on('open',()=>manda(c,{t:'hola',v:VER,who:cfg.who,y:sena}));c.on('error',no);
+    p.on('error',no);p.on('open',()=>{const c=p.connect(PRE+code,{reliable:true,serialization:'json'});c.on('open',()=>manda(c,{t:'hola',v:VER,who:cfg.who,sk:cfg.sk,y:sena}));c.on('error',no);
       c.on('data',m=>{if(!m||typeof m!=='object')return;if(m.t==='no')return no({type:m.q});if(m.t==='tu'){hecho=true;clearTimeout(to);peer=p;yo=m.id;jefe={c,vio:Date.now()};N.role='guest';N.code=code;base={};antesDe=[];apunta();vivo();ok();try{VOZ.recibe(p.connect(PRE+code,{label:'voz',reliable:true,serialization:'binary'}));}catch{}return;}if(jefe){jefe.vio=Date.now();delJefe(m);}});
       c.on('close',()=>{if(N.role==='guest'&&peer===p)corte();else no();});});});
   function delJefe(m){
@@ -90,7 +92,9 @@ const NET=(()=>{
   const anota=(quien,id,v)=>{const g=gente.find(g=>g.id===quien);if(!preg||preg.id!==id||!g||!preg.q.has(g.who))return;preg.r[g.who]=v;preg.q.delete(g.who);if(!preg.q.size)preg.fin();};
   N.resp=(id,v)=>{if(N.role==='guest')manda(jefe.c,{t:'resp',id,v});else anota('h',id,v);};
   /* sin internet también se juega la copa, contra bots */
-  N.solo=()=>{antes=null;sin.clear();yo='h';N.role='host';N.code='';conns.clear();gente=[{id:'h',who:cfg.who}];ulQue='';vivo();pinta();};
+  N.solo=()=>{antes=null;sin.clear();yo='h';N.role='host';N.code='';conns.clear();gente=[{id:'h',who:cfg.who,sk:cfg.sk}];ulQue='';vivo();pinta();};
+  /* traje de la sala: se ve al toque en tu pantalla y se avisa cuando dejas de pasar */
+  let trT=0;N.traje=k=>{cfg.sk=tela(k);save();clearTimeout(trT);trT=setTimeout(()=>{const g=gente.find(g=>g.id===yo);if(!N.role||!g||state!=='menu')return;g.sk=cfg.sk;if(N.role==='guest'){SK.sala();manda(jefe.c,{t:'traje',sk:g.sk});}else sala();},220);};
   N.corta=()=>jefe&&jefe.c.close();N.salir=()=>{intento++;olvida();salir();};N.elige=i=>{if(N.role==='guest')manda(jefe.c,{t:'who',who:i});else if(!gente.some(g=>g.who===i)){ocupa(gente[0].who,i);gente[0].who=i;save();sala();}};
   N.sala=()=>{ulQue='';if(N.role==='host')atodos({t:'hub'});};
 

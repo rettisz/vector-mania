@@ -20,8 +20,11 @@ const SK=self.SKV=(()=>{
   /* capricho: viste a uno, a dos o a todos. Devuelve qué dice Vector */
   S.capricho=(quien,modo)=>{const q=Q().sort(()=>Math.random()-.5),z=modo||(Math.random()<.6?'uno':Math.random()<.5?'dos':'todos');if(z==='todos'){const k=Math.random()<.35?'gordo':K[rn(K.length)];for(const i of Q())S.plan[i]=k;return{k,q:Q(),L:[['Hoy amanecí con ganas de uniforme. Todos iguales.','ja'],['Todos. Y sin quejas.','pre']]};}
     const w=(quien!==undefined&&quien>=0?[quien,...q.filter(i=>i!==quien)]:q).slice(0,z==='dos'?2:1);const R=[['No me gusta cómo viniste vestido.','pre'],['Te falta estilo. Al ropero.','ja'],['A ver, a ver… esto te queda mejor.','ja']][rn(3)];for(const i of w)S.plan[i]=S.otro(i);return{k:S.plan[w[0]],q:w,L:[[nom(w[0])+'. '+R[0],R[1]],...w.map(i=>[L[S.plan[i]][1],'ja'])]};};
-  S.limpia=()=>{S.plan=CAST.map(()=>null);};
+  /* sala: cada uno elige el suyo y todos ven lo mismo. Ese traje es el que lleva al empezar la partida */
+  const sala=()=>CAST.map((_,i)=>{const g=NET.gente.find(g=>g.who===i);return g&&K.includes(g.sk)?g.sk:null;});
+  S.sala=()=>S.pone(sala());S.nombre=k=>L[k]?L[k][0].replace(/[¡!]/g,''):'Sin traje';
+  S.limpia=()=>{S.plan=NET.on?sala():CAST.map(()=>null);};
   /* portada: algunos salen disfrazados */
-  S.portada=()=>{S.plan=CAST.map(()=>null);const q=[0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,2+rn(3));for(const i of q)S.plan[i]=S.otro(i);S.pone([...S.plan]);};
+  S.portada=()=>{if(NET.on)return S.sala();S.plan=CAST.map(()=>null);const q=[0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,2+rn(3));for(const i of q)S.plan[i]=S.otro(i);S.pone([...S.plan]);};
   return S;
 })();

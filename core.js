@@ -4,7 +4,7 @@ const CAST=[['Radec','#22b04b'],['Rabo','#19c3d9'],['Keiri','#e53935'],['Moncha'
 const VM={games:{},order:[],w:null,me:0,T:0,dt:0,inp:null,jolt:0};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sv=(()=>{try{return JSON.parse(localStorage.getItem('vectormania1'))||{}}catch{return{}}})();
-const cfg={who:clamp(sv.who|0,0,4),left:!!sv.left,mute:!!sv.mute,vol:clamp(sv.vol??1,0,1),habla:['mucho','justo','nada'].includes(sv.habla)?sv.habla:'justo',dev:['key','pad','touch'].includes(sv.dev)?sv.dev:'',same:!!sv.same,bots:sv.bots??.6,P:{}};
+const cfg={who:clamp(sv.who|0,0,4),left:!!sv.left,mute:!!sv.mute,vol:clamp(sv.vol??1,0,1),habla:['mucho','justo','nada'].includes(sv.habla)?sv.habla:'justo',dev:['key','pad','touch'].includes(sv.dev)?sv.dev:'',same:!!sv.same,sk:typeof sv.sk==='string'?sv.sk:null,bots:sv.bots??.6,P:{}};
 for(const k in Sims)if(Sims[k].DEF)cfg.P[k]={...Sims[k].DEF,...(sv.P&&sv.P[k])};
 const save=()=>{try{localStorage.setItem('vectormania1',JSON.stringify(cfg))}catch{}};
 let state='tocame',cur=null,G=null,V=null,w=null,bots=[],ghost=false,prev='',from='',count=0,acc=0,endAt=0,overT=0,lastT=0;

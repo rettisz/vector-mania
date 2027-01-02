@@ -44,7 +44,7 @@ const H3=(()=>{
   const llena=(g,k,c)=>{const w=Math.max(.001,g.w*k);g.lleno.visible=k>.004;g.lleno.scale.x=w;g.lleno.position.x=-g.w/2+w/2;g.lleno.material=mtl(c);};
 
   /* qué se copia y cómo */
-  const SEL=[['.box','panel',-60],['#res li,.tb','tira',-45],['#sec,#cas','cartel',-50],['.scr button,#fell button,#bPause,#salaB button,#bIni,#bUni,#bJug,#bEli,#bTab,#bGen,#genL button,#bPrac,#tabB button,#guiaT button,#ops button,#bFoto','boton',-35],['#dial','globo',-55],['.mk','texto',0],['#nomS,#tabT','titulo',0],['[data-k]','guia',10],['#asientos button','nombre',0],['.scr h1,.scr h2','titulo',0],
+  const SEL=[['.box','panel',-60],['#res li,.tb','tira',-45],['#sec,#cas','cartel',-50],['.scr button,#fell button,#bPause,#salaB button,#bIni,#bUni,#bJug,#bEli,#bTab,#bGen,#bTra,#genL button,#bPrac,#tabB button,#guiaT button,#ops button,#bFoto','boton',-35],['#dial','globo',-55],['.mk','texto',0],['#nomS,#tabT','titulo',0],['[data-k]','guia',10],['#asientos button','nombre',0],['.scr h1,.scr h2','titulo',0],
     ['.scr p,.scr dt,.scr dd,#fT,.nota,#aviso,label.c>span,label.s>span,label.s>output,#info,#warn,#meta,#pracT,#casT,#casD,#vox,#ayuda b,#secT,.tb span,.tb b,.tb em,#msg,.tag span,.pop,#res li>*,#sayA,#sayB','texto',0],
     ['input[type=checkbox]','check',-20],['input[type=range]','rango',-20],['#prog,#bar,.tag i','tubo',-30],['#dia button','opcion',-30],['.pad','pad',-30],['#say','cartel',-50],['#sig','senal',-20]];
   const claseDe=e=>e.style.getPropertyValue('--c')?e.style.getPropertyValue('--c').trim():e.classList.contains('go')||e.closest('#games,#games2')?'#c8261c':e.closest('#who')?'#d9c79a':'#117c78';
